@@ -13,12 +13,12 @@
   "a0a7a5": {
    "no_answer": 45,
    "sent": 55,
-   "waiting": 1
+   "waiting": 0
   },
   "a0a7b8": {
    "no_answer": 19,
    "sent": 39,
-   "waiting": 1
+   "waiting": 0
   },
   "a0a7b9": {
    "no_answer": 13,
@@ -26,14 +26,14 @@
    "waiting": 0
   },
   "a0a7d2": {
-   "no_answer": 19,
+   "no_answer": 18,
    "sent": 35,
    "waiting": 0
   },
   "a0a7f7": {
    "no_answer": 17,
    "sent": 23,
-   "waiting": 1
+   "waiting": 0
   },
   "a0a7g1": {
    "no_answer": 6,
@@ -41,14 +41,14 @@
    "waiting": 0
   },
   "a0b5o6": {
-   "no_answer": 24,
-   "sent": 31,
-   "waiting": 0
+   "no_answer": 25,
+   "sent": 32,
+   "waiting": 2
   },
   "a0b5s4": {
    "no_answer": 16,
-   "sent": 28,
-   "waiting": 1
+   "sent": 29,
+   "waiting": 0
   },
   "a0b5t3": {
    "no_answer": 10,
@@ -61,14 +61,14 @@
    "waiting": 0
   },
   "a0b5z0": {
-   "no_answer": 13,
-   "sent": 21,
-   "waiting": 0
+   "no_answer": 14,
+   "sent": 22,
+   "waiting": 1
   },
   "a0b6a3": {
    "no_answer": 19,
    "sent": 37,
-   "waiting": 1
+   "waiting": 0
   },
   "a0b6c9": {
    "no_answer": 24,
@@ -86,14 +86,14 @@
    "waiting": 0
   },
   "a0b6h7": {
-   "no_answer": 8,
-   "sent": 10,
+   "no_answer": 9,
+   "sent": 11,
    "waiting": 1
   },
   "a0b6k9": {
    "no_answer": 5,
    "sent": 6,
-   "waiting": 1
+   "waiting": 0
   },
   "a0b6u2": {
    "no_answer": 6,
@@ -101,9 +101,9 @@
    "waiting": 0
   },
   "a0b6w0": {
-   "no_answer": 29,
-   "sent": 51,
-   "waiting": 1
+   "no_answer": 30,
+   "sent": 52,
+   "waiting": 0
   },
   "a0b6x4": {
    "no_answer": 10,
@@ -121,14 +121,14 @@
    "waiting": 1
   },
   "a0b7h7": {
-   "no_answer": 26,
-   "sent": 38,
+   "no_answer": 28,
+   "sent": 40,
    "waiting": 2
   },
   "a0b7h8": {
    "no_answer": 17,
    "sent": 46,
-   "waiting": 1
+   "waiting": 0
   },
   "a0b8o9": {
    "no_answer": 5,
@@ -138,17 +138,17 @@
   "a0b8r0": {
    "no_answer": 41,
    "sent": 52,
-   "waiting": 1
+   "waiting": 0
   },
   "a0b8x4": {
    "no_answer": 22,
    "sent": 31,
-   "waiting": 0
+   "waiting": 1
   },
   "a0b9a9": {
-   "no_answer": 2,
-   "sent": 6,
-   "waiting": 0
+   "no_answer": 3,
+   "sent": 7,
+   "waiting": 1
   },
   "a0b9h2": {
    "no_answer": 12,
@@ -156,29 +156,29 @@
    "waiting": 0
   },
   "a0b9i3": {
-   "no_answer": 11,
-   "sent": 25,
-   "waiting": 0
+   "no_answer": 12,
+   "sent": 26,
+   "waiting": 1
   },
   "a0b9i9": {
-   "no_answer": 10,
-   "sent": 13,
+   "no_answer": 11,
+   "sent": 14,
    "waiting": 0
   },
   "a0b9j1": {
-   "no_answer": 22,
-   "sent": 32,
+   "no_answer": 21,
+   "sent": 33,
    "waiting": 0
   },
   "a0b9l8": {
    "no_answer": 6,
    "sent": 18,
-   "waiting": 1
+   "waiting": 0
   },
   "a0b9n5": {
-   "no_answer": 24,
-   "sent": 29,
-   "waiting": 0
+   "no_answer": 25,
+   "sent": 30,
+   "waiting": 3
   },
   "a0b9r9": {
    "no_answer": 18,
@@ -206,19 +206,19 @@
    "waiting": 0
   },
   "a0b9z4": {
-   "no_answer": 14,
+   "no_answer": 13,
    "sent": 27,
-   "waiting": 1
+   "waiting": 0
   },
   "a0c0a0": {
    "no_answer": 20,
    "sent": 34,
-   "waiting": 1
+   "waiting": 3
   },
   "a0c0f7": {
    "no_answer": 18,
    "sent": 33,
-   "waiting": 0
+   "waiting": 1
   },
   "a0c0g4": {
    "no_answer": 24,
@@ -227,7 +227,7 @@
   }
  },
  "frozen": false,
- "updated_at": "2026-12-12 16:24",
+ "updated_at": "2026-12-12 18:25",
  "window": {
   "from": "2026-12-02",
   "to": "2026-12-16"
