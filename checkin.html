@@ -1,44 +1,58 @@
 <!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#fff}
-body{font-family:'Noto Sans Devanagari','Nirmala UI','Segoe UI',sans-serif;color:#161021;line-height:1.5}
-.sc{display:none;position:fixed;top:0;right:0;bottom:0;left:0;flex-direction:column;background:#fff}
+body{font-family:'Noto Sans Devanagari','Nirmala UI','Segoe UI',sans-serif;color:#1A1426}
+.sc{display:none;position:fixed;top:0;right:0;bottom:0;left:0;flex-direction:column;background:radial-gradient(120% 55% at 50% 0,#FFE3F3 0,#FFF6FB 45%,#fff 75%);padding:24px 16px calc(16px + env(safe-area-inset-bottom))}
 .sc.on{display:flex}
-.top{padding:20px 16px 4px;flex:none}
-.kick{font-size:12px;font-weight:600;letter-spacing:.3px;color:#5C5469}
-.title{font-size:24px;font-weight:700;line-height:32px;margin-top:2px}
-.b{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 16px 8px;min-height:0}
-.foot{flex:none;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#fff}
-.pt{display:flex;gap:12px;background:#F5F6F7;border-radius:12px;padding:14px 12px;margin-bottom:10px}
-.pt .n{flex:none;width:24px;height:24px;border-radius:50%;background:#E8E4F0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:8px}
-.pt .num{font-size:32px;font-weight:700;line-height:40px}
-.pt .say{font-size:16px;font-weight:600}
-.pt .ctx{font-size:14px;color:#5C5469;margin-top:4px}
-.pt.warn{background:#FFEBEE;border-left:4px solid #C62828}
-.pt.warn .n{background:#C62828;color:#fff;margin-top:2px}
-.pt.warn .say{font-size:20px;font-weight:700;line-height:28px;color:#C62828}
-.ask{font-size:14px;margin:6px 2px 0}
-.q{font-size:20px;font-weight:700;line-height:28px;margin-bottom:4px}
-.qs{font-size:14px;color:#5C5469;margin-bottom:12px}
-.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #E8E4F0;border-radius:12px;padding:12px;margin-bottom:8px;font:inherit;font-size:16px;color:#161021;cursor:pointer}
-.opt .box{flex:none;width:20px;height:20px;border:2px solid #A7A1B2;border-radius:4px;margin-top:3px;display:flex;align-items:center;justify-content:center}
-.opt .box i{display:none;width:10px;height:10px;border-radius:2px;background:#fff}
-.opt.sel{border-color:#FFCCED;background:#FFE5F6}
+.b{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;min-height:0}
+.sp{flex:1;min-height:10px}
+.b>*{flex-shrink:0}
+.sc.on .b>*{animation:up .3s ease-out both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tag{align-self:center;display:inline-flex;align-items:center;gap:6px;background:#FFE3F3;color:#B0006F;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;margin-bottom:16px}
+.tag.l{align-self:flex-start}
+.ann{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFE3F3;color:#D9008D}
+.ann svg{width:28px;height:28px}
+.ann.ok{background:#E1FAED;color:#008043}
+.h{text-align:center;font-size:clamp(20px,6.4vw,25px);font-weight:800;line-height:1.38;letter-spacing:-.01em;margin:0 4px 8px}
+.h .hl{color:#D9008D}
+.sub{text-align:center;font-size:15.5px;line-height:1.6;color:#443D54;margin:0 6px 18px}
+.out{background:#fff;border:1px solid #F0EAF4;border-radius:20px;padding:4px 16px;box-shadow:0 6px 18px rgba(26,20,38,.05)}
+.row{display:flex;align-items:flex-start;gap:14px;padding:14px 0}
+.row+.row{border-top:1px solid #F3EFF6}
+.ico{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#FFE3F3;color:#D9008D}
+.ico svg{width:20px;height:20px}
+.ico.r{background:#FFE5E7;color:#D92130}
+.rt{font-size:16px;font-weight:700;line-height:1.45}
+.rt .hl{color:#D9008D}
+.rt.r{color:#B3121F}
+.rs{display:block;font-size:14px;font-weight:500;line-height:1.5;color:#665E75;margin-top:3px}
+.ask{text-align:center;font-size:15px;font-weight:600;color:#443D54;margin:16px 6px 0}
+.qh{font-size:22px;font-weight:800;line-height:1.4;margin:0 2px 4px}
+.qs{font-size:15px;color:#665E75;margin:0 2px 16px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;text-align:left;background:#fff;border:1.5px solid #ECE6F1;border-radius:16px;padding:13px 16px;margin-bottom:10px;font:inherit;font-size:16px;line-height:1.45;color:#2E2640;cursor:pointer;box-shadow:0 3px 10px rgba(26,20,38,.04);transition:border-color .2s,background-color .2s}
+.opt .box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #CFC6DA;display:flex;align-items:center;justify-content:center}
+.opt .box svg{width:13px;height:13px;display:none}
+.opt.sel{background:#FFF0F9;border-color:#D9008D;color:#1A1426;font-weight:700}
 .opt.sel .box{background:#D9008D;border-color:#D9008D}
-.opt.sel .box i{display:block}
-textarea{display:block;width:100%;min-height:72px;border:1px solid #D7D3E0;background:#FAF8FC;border-radius:12px;padding:10px;font:inherit;font-size:16px;color:#161021;resize:none}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:16px;background:#D9008D;color:#fff;font:inherit;font-size:16px;font-weight:700;line-height:28px;padding:12px 16px;cursor:pointer}
-.btn.off{background:#A7A1B2;cursor:default}
-.btn:focus-visible,.opt:focus-visible{outline:3px solid #FFB2E4;outline-offset:2px}
-.done{font-size:24px;font-weight:700;line-height:32px;margin:16px 0 6px}
-.line{font-size:14px;color:#5C5469;margin-bottom:14px}
-.wait{font-size:16px;font-weight:700;border-left:4px solid #D9008D;padding:12px;background:#F5F6F7;border-radius:12px;margin-bottom:10px}
+.opt.sel .box svg{display:block}
+textarea{display:block;width:100%;min-height:76px;border:1.5px solid #ECE6F1;background:#fff;border-radius:16px;padding:13px 16px;font:inherit;font-size:16px;line-height:1.5;color:#1A1426;resize:none;box-shadow:0 3px 10px rgba(26,20,38,.04)}
+textarea:focus{outline:0;border-color:#D9008D}
+textarea::placeholder{color:#A49BB4}
+.wait{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid #FFC2E6;border-radius:20px;padding:14px 16px;box-shadow:0 6px 18px rgba(217,0,141,.08);font-size:16px;font-weight:700;line-height:1.45;margin-bottom:12px}
+.wait .hl{color:#D9008D}
+.note{background:#FFF6E5;color:#5C3D00;border-radius:14px;padding:12px 14px;font-size:14.5px;font-weight:600;line-height:1.55}
+.btn{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:16px;background:#D9008D;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(217,0,141,.28);margin-top:14px;transition:background-color .2s,transform .12s}
+.btn:active{transform:scale(.985);background:#B8007A}
+.btn.off{background:#EEEAF2;color:#A49BB4;box-shadow:none}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid #FF8AD0;outline-offset:2px}
 .hide{display:none!important}
 </style></head><body>
 
-<!-- Low-response CSP check-in (Mukul, 12 Dec 2026). Full page -> one question -> closing. CleverTap custom HTML, Hindi only.
+<!-- Low-response CSP check-in (Mukul, 12 Dec 2026), house style of IspRenewalPing_EDU. Full page -> one question -> closing.
      Numbers come from the hourly data.json (GitHub Pages); a CSP without numbers there never sees the page.
      The CSP id comes from the CleverTap profile token in #uid (hidden element TEXT, never an attribute). -->
 <span id="uid" style="display:none">{{ Profile.cspId | default: "unknown" }}</span>
@@ -46,51 +60,49 @@ textarea{display:block;width:100%;min-height:72px;border:1px solid #D7D3E0;backg
 <div class="sc on" id="s-load"></div>
 
 <div class="sc" id="s-full">
-<div class="top"><div class="kick" id="kick">पिछले 15 दिन</div><div class="title">आपकी बुकिंग का हिसाब</div></div>
 <div class="b">
-<div class="pt"><div class="n">1</div><div>
-<div class="num"><span class="v-no">0</span> बुकिंग</div>
-<div class="say">का आपने जवाब नहीं दिया</div>
-<div class="ctx">Wiom ने <span class="v-sent">0</span> बुकिंग भेजी थीं।</div>
-</div></div>
-<div class="pt"><div class="n">2</div><div>
-<div class="num">₹0</div>
-<div class="say">इन <span class="v-no">0</span> बुकिंग से आपकी कमाई</div>
-<div class="ctx">हर लगे हुए कनेक्शन पर हर रिचार्ज ₹300 मिलते हैं।</div>
-</div></div>
-<div class="pt warn"><div class="n">3</div><div>
-<div class="say">ऐसा ही चला तो आपको नया काम कम मिलेगा</div>
-<div class="ctx">जो जवाब देता है, काम उसी को मिलता है।</div>
-</div></div>
-<p class="ask">Wiom जानना चाहता है कि दिक्कत कहाँ है।</p>
+<div class="sp"></div>
+<div class="tag" id="kick">पिछले 15 दिन · आपकी बुकिंग का हिसाब</div>
+<div class="ann" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4M10 13.5l4 4M14 13.5l-4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+<div class="h"><span class="hl"><span class="v-no">0</span> बुकिंग</span> का आपने जवाब नहीं दिया</div>
+<div class="sub">Wiom ने <span class="v-sent">0</span> बुकिंग भेजी थीं।</div>
+<div class="out">
+<div class="row"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M7 5h10M7 9.5h10M7 5h3.5a4.5 4.5 0 0 1 0 9H7l7 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt"><span class="hl">₹0</span> · इन <span class="v-no">0</span> बुकिंग से आपकी कमाई<span class="rs">हर लगे हुए कनेक्शन पर हर रिचार्ज ₹300 मिलते हैं।</span></span></div>
+<div class="row"><span class="ico r"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7l6 6 4-4 6 6M20 10v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt r">ऐसा ही चला तो आपको नया काम कम मिलेगा<span class="rs">जो जवाब देता है, काम उसी को मिलता है।</span></span></div>
 </div>
-<div class="foot"><button class="btn" type="button" onclick="ask()">बताइए, दिक्कत क्या है</button></div>
+<p class="ask">Wiom जानना चाहता है कि दिक्कत कहाँ है।</p>
+<div class="sp"></div>
+</div>
+<button class="btn" type="button" onclick="ask()">बताइए, दिक्कत क्या है</button>
 </div>
 
 <div class="sc" id="s-why">
-<div class="top"><div class="kick">एक सवाल</div></div>
 <div class="b">
-<p class="q">बुकिंग लेने में दिक्कत क्या आती है?</p>
+<div class="tag l">एक सवाल</div>
+<p class="qh">बुकिंग लेने में दिक्कत क्या आती है?</p>
 <p class="qs">जो सही हो, चुनिए।</p>
-<button class="opt" type="button" data-r="out_of_area" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>बुकिंग मेरे इलाके के बाहर की आती है</span></button>
-<button class="opt" type="button" data-r="cust_no_pickup" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>ग्राहक फ़ोन नहीं उठाता</span></button>
-<button class="opt" type="button" data-r="cust_price" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>ग्राहक पैसे सुनकर मना कर देता है</span></button>
-<button class="opt" type="button" data-r="short_staff" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>लड़के कम हैं, या लाइन ठीक करने में लगे रहते हैं</span></button>
-<button class="opt" type="button" data-r="no_netbox" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>नेटबॉक्स नहीं है</span></button>
-<button class="opt" type="button" data-r="not_notified" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>बुकिंग आने का पता नहीं चलता</span></button>
+<button class="opt" type="button" data-r="out_of_area" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>बुकिंग मेरे इलाके के बाहर की आती है</span></button>
+<button class="opt" type="button" data-r="cust_no_pickup" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>ग्राहक फ़ोन नहीं उठाता</span></button>
+<button class="opt" type="button" data-r="cust_price" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>ग्राहक पैसे सुनकर मना कर देता है</span></button>
+<button class="opt" type="button" data-r="short_staff" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>लड़के कम हैं, या लाइन ठीक करने में लगे रहते हैं</span></button>
+<button class="opt" type="button" data-r="no_netbox" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>नेटबॉक्स नहीं है</span></button>
+<button class="opt" type="button" data-r="not_notified" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>बुकिंग आने का पता नहीं चलता</span></button>
 <textarea id="txt" maxlength="500" placeholder="कुछ और हो तो यहाँ लिखिए"></textarea>
 </div>
-<div class="foot"><button class="btn off" id="sendBtn" type="button" aria-disabled="true" onclick="send()">भेजें</button></div>
+<button class="btn off" id="sendBtn" type="button" aria-disabled="true" onclick="send()">भेजें</button>
 </div>
 
 <div class="sc" id="s-done">
-<div class="b" style="padding-top:28px">
-<p class="done">आपकी बात Wiom तक पहुँच गई</p>
-<p class="line">Wiom की टीम इसे देखेगी।</p>
-<div class="wait" id="waitSome">अभी <span id="v-wait">0</span> बुकिंग आपके जवाब का इंतज़ार कर रही हैं।</div>
-<p class="ask">जो लगा सकते हैं, ले लीजिए। जो नहीं लगा सकते, वजह बताकर मना कर दीजिए। बिना जवाब मत छोड़िए।</p>
+<div class="b">
+<div class="sp"></div>
+<div class="ann ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="h">आपकी बात <span class="hl">Wiom तक पहुँच गई</span></div>
+<div class="sub">Wiom की टीम इसे देखेगी।</div>
+<div class="wait" id="waitSome"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span>अभी <span class="hl"><span id="v-wait">0</span> बुकिंग</span> आपके जवाब का इंतज़ार कर रही हैं।</span></div>
+<p class="note">जो लगा सकते हैं, ले लीजिए। जो नहीं लगा सकते, वजह बताकर मना कर दीजिए। बिना जवाब मत छोड़िए।</p>
+<div class="sp"></div>
 </div>
-<div class="foot"><button class="btn" type="button" onclick="finish('bookings')">बुकिंग देखें</button></div>
+<button class="btn" type="button" onclick="finish('bookings')">बुकिंग देखें</button>
 </div>
 
 <script>
