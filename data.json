@@ -101,8 +101,8 @@
    "waiting": 0
   },
   "a0b6w0": {
-   "no_answer": 30,
-   "sent": 52,
+   "no_answer": 31,
+   "sent": 53,
    "waiting": 0
   },
   "a0b6x4": {
@@ -211,8 +211,8 @@
    "waiting": 0
   },
   "a0c0a0": {
-   "no_answer": 20,
-   "sent": 34,
+   "no_answer": 21,
+   "sent": 35,
    "waiting": 3
   },
   "a0c0f7": {
@@ -227,7 +227,7 @@
   }
  },
  "frozen": false,
- "updated_at": "2026-12-12 18:25",
+ "updated_at": "2026-12-12 19:05",
  "window": {
   "from": "2026-12-02",
   "to": "2026-12-16"
