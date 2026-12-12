@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#fff}
+body{font-family:'Noto Sans Devanagari','Nirmala UI','Segoe UI',sans-serif;color:#161021;line-height:1.5}
+.sc{display:none;position:fixed;top:0;right:0;bottom:0;left:0;flex-direction:column;background:#fff}
+.sc.on{display:flex}
+.top{padding:20px 16px 4px;flex:none}
+.kick{font-size:12px;font-weight:600;letter-spacing:.3px;color:#5C5469}
+.title{font-size:24px;font-weight:700;line-height:32px;margin-top:2px}
+.b{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 16px 8px;min-height:0}
+.foot{flex:none;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#fff}
+.pt{display:flex;gap:12px;background:#F5F6F7;border-radius:12px;padding:14px 12px;margin-bottom:10px}
+.pt .n{flex:none;width:24px;height:24px;border-radius:50%;background:#E8E4F0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:8px}
+.pt .num{font-size:32px;font-weight:700;line-height:40px}
+.pt .say{font-size:16px;font-weight:600}
+.pt .ctx{font-size:14px;color:#5C5469;margin-top:4px}
+.pt.warn{background:#FFEBEE;border-left:4px solid #C62828}
+.pt.warn .n{background:#C62828;color:#fff;margin-top:2px}
+.pt.warn .say{font-size:20px;font-weight:700;line-height:28px;color:#C62828}
+.ask{font-size:14px;margin:6px 2px 0}
+.q{font-size:20px;font-weight:700;line-height:28px;margin-bottom:4px}
+.qs{font-size:14px;color:#5C5469;margin-bottom:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #E8E4F0;border-radius:12px;padding:12px;margin-bottom:8px;font:inherit;font-size:16px;color:#161021;cursor:pointer}
+.opt .box{flex:none;width:20px;height:20px;border:2px solid #A7A1B2;border-radius:4px;margin-top:3px;display:flex;align-items:center;justify-content:center}
+.opt .box i{display:none;width:10px;height:10px;border-radius:2px;background:#fff}
+.opt.sel{border-color:#FFCCED;background:#FFE5F6}
+.opt.sel .box{background:#D9008D;border-color:#D9008D}
+.opt.sel .box i{display:block}
+textarea{display:block;width:100%;min-height:72px;border:1px solid #D7D3E0;background:#FAF8FC;border-radius:12px;padding:10px;font:inherit;font-size:16px;color:#161021;resize:none}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:16px;background:#D9008D;color:#fff;font:inherit;font-size:16px;font-weight:700;line-height:28px;padding:12px 16px;cursor:pointer}
+.btn.off{background:#A7A1B2;cursor:default}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid #FFB2E4;outline-offset:2px}
+.done{font-size:24px;font-weight:700;line-height:32px;margin:16px 0 6px}
+.line{font-size:14px;color:#5C5469;margin-bottom:14px}
+.wait{font-size:16px;font-weight:700;border-left:4px solid #D9008D;padding:12px;background:#F5F6F7;border-radius:12px;margin-bottom:10px}
+.hide{display:none!important}
+</style></head><body>
+
+<!-- Low-response CSP check-in (Mukul, 12 Dec 2026). Full page -> one question -> closing. CleverTap custom HTML, Hindi only.
+     Numbers come from the hourly data.json (GitHub Pages); a CSP without numbers there never sees the page.
+     The CSP id comes from the CleverTap profile token in #uid (hidden element TEXT, never an attribute). -->
+<span id="uid" style="display:none">{{ Profile.cspId | default: "unknown" }}</span>
+
+<div class="sc on" id="s-load"></div>
+
+<div class="sc" id="s-full">
+<div class="top"><div class="kick" id="kick">पिछले 15 दिन</div><div class="title">आपकी बुकिंग का हिसाब</div></div>
+<div class="b">
+<div class="pt"><div class="n">1</div><div>
+<div class="num"><span class="v-no">0</span> बुकिंग</div>
+<div class="say">का आपने जवाब नहीं दिया</div>
+<div class="ctx">Wiom ने <span class="v-sent">0</span> बुकिंग भेजी थीं।</div>
+</div></div>
+<div class="pt"><div class="n">2</div><div>
+<div class="num">₹0</div>
+<div class="say">इन <span class="v-no">0</span> बुकिंग से आपकी कमाई</div>
+<div class="ctx">हर लगे हुए कनेक्शन पर हर रिचार्ज ₹300 मिलते हैं।</div>
+</div></div>
+<div class="pt warn"><div class="n">3</div><div>
+<div class="say">ऐसा ही चला तो आपको नया काम कम मिलेगा</div>
+<div class="ctx">जो जवाब देता है, काम उसी को मिलता है।</div>
+</div></div>
+<p class="ask">Wiom जानना चाहता है कि दिक्कत कहाँ है।</p>
+</div>
+<div class="foot"><button class="btn" type="button" onclick="ask()">बताइए, दिक्कत क्या है</button></div>
+</div>
+
+<div class="sc" id="s-why">
+<div class="top"><div class="kick">एक सवाल</div></div>
+<div class="b">
+<p class="q">बुकिंग लेने में दिक्कत क्या आती है?</p>
+<p class="qs">जो सही हो, चुनिए।</p>
+<button class="opt" type="button" data-r="out_of_area" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>बुकिंग मेरे इलाके के बाहर की आती है</span></button>
+<button class="opt" type="button" data-r="cust_no_pickup" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>ग्राहक फ़ोन नहीं उठाता</span></button>
+<button class="opt" type="button" data-r="cust_price" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>ग्राहक पैसे सुनकर मना कर देता है</span></button>
+<button class="opt" type="button" data-r="short_staff" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>लड़के कम हैं, या लाइन ठीक करने में लगे रहते हैं</span></button>
+<button class="opt" type="button" data-r="no_netbox" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>नेटबॉक्स नहीं है</span></button>
+<button class="opt" type="button" data-r="not_notified" aria-pressed="false" onclick="pick(this)"><span class="box"><i></i></span><span>बुकिंग आने का पता नहीं चलता</span></button>
+<textarea id="txt" maxlength="500" placeholder="कुछ और हो तो यहाँ लिखिए"></textarea>
+</div>
+<div class="foot"><button class="btn off" id="sendBtn" type="button" aria-disabled="true" onclick="send()">भेजें</button></div>
+</div>
+
+<div class="sc" id="s-done">
+<div class="b" style="padding-top:28px">
+<p class="done">आपकी बात Wiom तक पहुँच गई</p>
+<p class="line">Wiom की टीम इसे देखेगी।</p>
+<div class="wait" id="waitSome">अभी <span id="v-wait">0</span> बुकिंग आपके जवाब का इंतज़ार कर रही हैं।</div>
+<p class="ask">जो लगा सकते हैं, ले लीजिए। जो नहीं लगा सकते, वजह बताकर मना कर दीजिए। बिना जवाब मत छोड़िए।</p>
+</div>
+<div class="foot"><button class="btn" type="button" onclick="finish('bookings')">बुकिंग देखें</button></div>
+</div>
+
+<script>
+/* ═══ WIOM sheet tracker v2 (sheet-event-tracking skill). Every row: date, time IST, uid, app, event, page, screen, lang, open_id, t, extra, text ═══ */
+var SHEET_URL  = 'https://script.google.com/macros/s/REPLACE_ME/exec';
+var SHEET_PAGE = 'lowresp_checkin';
+var SHEET_FLOW = 'LOWRESP_CHECKIN';
+var SHEET_UID_ELS = 'uid';
+var SHEET_SCREEN_SEL = '.sc.on';
+var SHEET_LANG = 'hi';
+
+var SHEET_WS = new RegExp('^[' + String.fromCharCode(9, 10, 13, 32, 160) + ']+|[' + String.fromCharCode(9, 10, 13, 32, 160) + ']+$', 'g');
+var SHEET_Q = (function(){
+  var out = {}, m, re = /[?&#]([a-zA-Z0-9_-]+)=([^&#]*)/g, s = location.search + location.hash, v;
+  while ((m = re.exec(s))) {
+    try { v = decodeURIComponent(m[2].replace(/[+]/g, ' ')); } catch (e) { v = m[2]; }
+    out[m[1].toLowerCase().replace(/[_-]/g, '')] = v;
+  }
+  return out;
+})();
+function sheetClean(v){
+  v = String(v == null ? '' : v).replace(SHEET_WS, '');
+  if (!v || v.toLowerCase() === 'default' || v.toLowerCase() === 'unknown' || v.indexOf('{') >= 0 || v.indexOf('%7B') >= 0) return '';
+  return v.substring(0, 80);
+}
+function sheetFromEls(ids){
+  var a = String(ids || '').split(','), i, el, v;
+  for (i = 0; i < a.length; i++) {
+    el = a[i] ? document.getElementById(a[i].replace(SHEET_WS, '')) : null;
+    v = el ? sheetClean(el.textContent) : '';
+    if (v) return v;
+  }
+  return '';
+}
+var SHEET_UID = (sheetFromEls(SHEET_UID_ELS) || sheetClean(SHEET_Q.cspid || SHEET_Q.csp || SHEET_Q.uid) || 'unknown').toLowerCase();
+var SHEET_APP = 'CSP';
+var SHEET_OID = (function(){
+  var s = '';
+  try { s = Math.random().toString(36).substring(2, 8); } catch (e) {}
+  return (+new Date()).toString(36) + (s || 'xxxxxx');
+})();
+var SHEET_ONCE = {};
+var SHEET_OK = SHEET_URL.indexOf('https://script.google.com/macros/s/') === 0
+  && SHEET_URL.slice(-5) === '/exec' && SHEET_URL.length > 70 && !SHEET_Q.preview;
+
+function sheetBeacon(url){
+  function viaImage(){ try { new Image().src = url; return true; } catch (e) { return false; } }
+  function viaXhr(){ try { var x = new XMLHttpRequest(); x.open('GET', url, true); x.send(); return true; } catch (e) { return false; } }
+  if (typeof fetch === 'function') {
+    try { fetch(url, { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function(){ if (!viaImage()) viaXhr(); }); return; } catch (e) {}
+  }
+  if (!viaImage()) viaXhr();
+}
+function sheetScreen(){
+  try { var el = document.querySelector(SHEET_SCREEN_SEL); if (el && el.id) return el.id.substring(0, 40); } catch (e) {}
+  return 'main';
+}
+function sheet(event, extra, text){
+  if (!SHEET_OK) return;
+  sheetBeacon(SHEET_URL
+    + '?flow='   + encodeURIComponent(SHEET_FLOW)
+    + '&event='  + encodeURIComponent(event)
+    + '&uid='    + encodeURIComponent(SHEET_UID)
+    + '&app='    + encodeURIComponent(SHEET_APP)
+    + '&page='   + encodeURIComponent(SHEET_PAGE)
+    + '&screen=' + encodeURIComponent(sheetScreen())
+    + '&lang='   + encodeURIComponent(SHEET_LANG)
+    + '&oid='    + encodeURIComponent(SHEET_OID)
+    + '&x='      + encodeURIComponent(extra == null ? '' : String(extra).substring(0, 300))
+    + '&txt='    + encodeURIComponent(text == null ? '' : String(text).substring(0, 500))
+    + '&t='      + (+new Date()));
+}
+function sheetOnce(event, extra, text){ if (SHEET_ONCE[event]) return; SHEET_ONCE[event] = 1; sheet(event, extra, text); }
+/* ═══ end sheet tracker ═══ */
+
+/* CleverTap events, prefix CSP_LowResponse_ (brief: counted by unique CSP, test CSP a0a0b1 excluded in reads):
+   Shown            once, when the full page is drawn with his numbers {no_answer, sent, waiting, csp_id}
+   Screen_Viewed    once per screen {screen: s-full | s-why | s-done}  (full page seen / question seen / closing seen)
+   Ask_Tapped       once, the full page's button
+   Reason_Picked    every tick or untick {reason, on: yes|no}
+   Answer_Sent      ONCE = the answer AND the suppression marker {reasons, n_reasons, r_<key>: 1, text_len, csp_id}
+   Closed           the closing screen's button {via: bookings}
+   No_Data          once, page not shown because his numbers did not load {reason}
+   Common props: creative, screen, seconds_on_screen. The typed text goes to the sheet only, never to CleverTap.
+   Sheet: view, screen, no_data, cta_ask, reason (x=key=on|off), text_typed (debounced), answer (x=keys, text), close,
+   left_without_action. The sheet's 'answer' row is the answer of record. */
+var CT_PREFIX='CSP_LowResponse_';
+var CT_CREATIVE='lowresp_checkin_v1';
+var DATA_URL='https://vikaswiom.github.io/wiom-low-response-checkin/data.json';
+var MON_HI=['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+
+var ctT0=Date.now(),ctScreen='s-load',ctSent={},ctQ=[],ctTries=0;
+function ctBridge(){
+  if(window.CleverTap&&window.CleverTap.pushEvent)return 'android';
+  if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.clevertap)return 'ios';
+  return '';
+}
+function ctSend(name,p){
+  var b=ctBridge();
+  try{
+    if(b==='android'){window.CleverTap.pushEvent(name,JSON.stringify(p));return 1}
+    if(b==='ios'){window.webkit.messageHandlers.clevertap.postMessage({action:'recordEventWithProps',event:name,properties:p});return 1}
+  }catch(e){}
+  return 0;
+}
+function ctFlush(){
+  while(ctQ.length&&ctBridge()){var e=ctQ.shift();ctSend(e[0],e[1])}
+  if(ctQ.length&&ctTries<6){ctTries++;setTimeout(ctFlush,250*ctTries)}
+}
+function ct(action,props){
+  var p={creative:CT_CREATIVE,screen:ctScreen,seconds_on_screen:Math.round((Date.now()-ctT0)/1000)};
+  if(props){for(var k in props){if(props.hasOwnProperty(k))p[k]=props[k]}}
+  ctQ.push([CT_PREFIX+action,p]);
+  if(ctBridge())ctFlush();
+  else if(ctQ.length===1){ctTries=0;setTimeout(ctFlush,250)}
+}
+function ctOnce(action,props,key){key=key||action;if(ctSent[key])return 0;ctSent[key]=1;ct(action,props);return 1}
+function ctClose(){
+  try{
+    if(window.CleverTap&&window.CleverTap.dismissInAppNotification){window.CleverTap.dismissInAppNotification();return}
+    if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.clevertap){window.webkit.messageHandlers.clevertap.postMessage({action:'dismissInAppNotification'})}
+  }catch(e){}
+}
+function cspId(){return SHEET_UID==='unknown'?'':SHEET_UID}
+
+/* screens: exactly one .on at a time, in normal stacking */
+function go(id){
+  var s=document.querySelectorAll('.sc');
+  for(var i=0;i<s.length;i++){s[i].className=(s[i].id===id)?'sc on':'sc'}
+  ctScreen=id;ctT0=Date.now();
+  ctOnce('Screen_Viewed',{screen:id},'sv:'+id);
+  sheet('screen');
+}
+function setAll(cls,v){var e=document.querySelectorAll('.'+cls);for(var i=0;i<e.length;i++)e[i].textContent=v}
+function dayHi(s){var p=String(s||'').split('-');if(p.length!==3)return '';return parseInt(p[2],10)+' '+MON_HI[parseInt(p[1],10)-1]}
+
+var me=null,leaving=0,sent=0;
+function noData(reason){
+  if(leaving)return;leaving=1;
+  ctOnce('No_Data',{reason:reason,csp_id:cspId()});
+  sheetOnce('no_data',reason);
+  setTimeout(ctClose,400);
+}
+function show(d){
+  me=d;
+  setAll('v-no',d.no_answer);setAll('v-sent',d.sent);
+  document.getElementById('v-wait').textContent=d.waiting;
+  if(!(d.waiting>0))document.getElementById('waitSome').className='wait hide';
+  go('s-full');
+  ctOnce('Shown',{no_answer:d.no_answer,sent:d.sent,waiting:d.waiting,csp_id:cspId()});
+}
+function load(){
+  var id=cspId();
+  if(!id){noData('no_id');return}
+  var x,timer,finished=0;
+  function fail(r){if(finished)return;finished=1;clearTimeout(timer);noData(r)}
+  try{
+    x=new XMLHttpRequest();
+    x.open('GET',DATA_URL+'?t='+(+new Date()),true);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4||finished)return;
+      if(x.status!==200){fail('http_'+x.status);return}
+      var j=null;try{j=JSON.parse(x.responseText)}catch(e){}
+      if(!j||!j.csps){fail('bad_json');return}
+      var d=j.csps[id];
+      if(!d||!(d.no_answer>0)){fail('not_in_list');return}
+      finished=1;clearTimeout(timer);
+      if(j.window){var a=dayHi(j.window.from),b=dayHi(j.window.to);if(a&&b)document.getElementById('kick').textContent='पिछले 15 दिन · '+a+' से '+b};
+      show(d);
+    };
+    timer=setTimeout(function(){fail('timeout')},8000);
+    x.send();
+  }catch(e){fail('xhr_error')}
+}
+
+function ask(){
+  ctOnce('Ask_Tapped',{});sheetOnce('cta_ask');
+  go('s-why');
+}
+var picked={};
+function pickedKeys(){var o=[],k;for(k in picked)if(picked.hasOwnProperty(k)&&picked[k])o.push(k);return o}
+function txtVal(){return String(document.getElementById('txt').value||'').replace(SHEET_WS,'')}
+function refresh(){
+  var ok=pickedKeys().length>0||txtVal().length>0,b=document.getElementById('sendBtn');
+  b.className=ok?'btn':'btn off';b.setAttribute('aria-disabled',ok?'false':'true');
+}
+function pick(el){
+  var k=el.getAttribute('data-r'),on=!picked[k];
+  picked[k]=on;el.className=on?'opt sel':'opt';el.setAttribute('aria-pressed',on?'true':'false');
+  ct('Reason_Picked',{reason:k,on:on?'yes':'no'});sheet('reason',k+'='+(on?'on':'off'));
+  refresh();
+}
+var lastTyped='',typeTimer=null;
+function logTyped(){var v=txtVal();if(v===lastTyped)return;lastTyped=v;sheet('text_typed','len='+v.length,v)}
+function send(){
+  if(sent)return;
+  if(document.getElementById('sendBtn').getAttribute('aria-disabled')==='true')return;
+  sent=1;clearTimeout(typeTimer);
+  var keys=pickedKeys(),t=txtVal(),p={reasons:keys.join(','),n_reasons:keys.length,text_len:t.length,csp_id:cspId()};
+  for(var i=0;i<keys.length;i++)p['r_'+keys[i]]=1;
+  ctOnce('Answer_Sent',p);
+  sheetOnce('answer',keys.join(','),t);
+  go('s-done');
+}
+function finish(via){
+  if(leaving)return;leaving=1;
+  ct('Closed',{via:via});
+  sheet('close','via='+via+',answered='+(sent?'yes':'no'));
+  setTimeout(ctClose,300);
+}
+
+(function(){
+  var ta=document.getElementById('txt');
+  ta.addEventListener('input',function(){refresh();clearTimeout(typeTimer);typeTimer=setTimeout(logTyped,3000)},false);
+  ta.addEventListener('blur',logTyped,false);
+})();
+window.addEventListener('pagehide',function(){
+  if(leaving)return;
+  sheetOnce('left_without_action','screen='+ctScreen+',answered='+(sent?'yes':'no')+',picked='+pickedKeys().join('|'),txtVal());
+},false);
+sheet('view');
+load();
+</script>
+</body></html>
