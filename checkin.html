@@ -254,9 +254,19 @@ function show(d){
   go('s-full');
   ctOnce('Shown',{no_answer:d.no_answer,sent:d.sent,waiting:d.waiting,csp_id:cspId()});
 }
+var PREVIEW=0;
+function showSample(){
+  PREVIEW=1;SHEET_OK=false;
+  document.getElementById('kick').textContent='नमूना · पिछले 15 दिन';
+  show({sent:55,no_answer:35,waiting:3});
+}
 function load(){
   var id=cspId();
-  if(!id){noData('no_id');return}
+  if(!id){
+    if(ctBridge()){noData('no_id');return}
+    setTimeout(function(){if(ctBridge())noData('no_id');else showSample()},1200);
+    return;
+  }
   var x,timer,finished=0;
   function fail(r){if(finished)return;finished=1;clearTimeout(timer);noData(r)}
   try{
@@ -309,6 +319,7 @@ function send(){
 }
 function finish(via){
   if(leaving)return;leaving=1;
+  if(PREVIEW){try{location.reload()}catch(e){}return}
   ct('Closed',{via:via});
   sheet('close','via='+via+',answered='+(sent?'yes':'no'));
   setTimeout(ctClose,300);
@@ -323,7 +334,7 @@ window.addEventListener('pagehide',function(){
   if(leaving)return;
   sheetOnce('left_without_action','screen='+ctScreen+',answered='+(sent?'yes':'no')+',picked='+pickedKeys().join('|'),txtVal());
 },false);
-sheet('view');
+if(cspId()||ctBridge())sheet('view');
 load();
 </script>
 </body></html>
