@@ -257,7 +257,6 @@ function show(d){
 var PREVIEW=0;
 function showSample(){
   PREVIEW=1;SHEET_OK=false;
-  document.getElementById('kick').textContent='नमूना · पिछले 15 दिन';
   show({sent:55,no_answer:35,waiting:3});
   var v=SHEET_Q.screen||'';
   if(v==='why'||v==='done'){ask();var o=document.querySelectorAll('.opt');pick(o[1]);pick(o[4])}
