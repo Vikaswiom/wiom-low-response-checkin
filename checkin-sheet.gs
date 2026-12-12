@@ -38,6 +38,8 @@ var PAGES = {
                      refresh.py reads it (secret ANSWERS_CSV_URL); the dashboard reads the tabs directly.
    ─────────────────────────────────────────────────────────────────────────────── */
 var CALLS_TAB = 'Calls';
+var STATUS_TAB = 'Status';
+var STATUS_CSV = 'https://vikaswiom.github.io/wiom-low-response-checkin/status.csv';
 var CALLS_HEADER = ['csp_id', 'called_at (YYYY-MM-DD HH:MM IST)', 'reasons (keys, comma-separated)', 'what he said', 'called_by'];
 var REASON_KEYS = 'out_of_area, cust_no_pickup, cust_price, short_staff, no_netbox, not_notified';
 function calls_(ss) {
@@ -220,6 +222,9 @@ function testWrite() {
   try { Logger.log('runs as  : %s', Session.getEffectiveUser().getEmail()); } catch (e) {}
   for (var k in PAGES) if (PAGES.hasOwnProperty(k)) { tab_(ss, PAGES[k].tab); Logger.log('tab ok: %s', PAGES[k].tab); }
   calls_(ss); Logger.log('tab ok: %s', CALLS_TAB);
+  var st = ss.getSheetByName(STATUS_TAB) || ss.insertSheet(STATUS_TAB);
+  st.getRange(1, 1).setFormula('=IMPORTDATA("' + STATUS_CSV + '")');
+  Logger.log('tab ok: %s (imports the hourly status.csv)', STATUS_TAB);
   Logger.log('WRITE OK');
 }
 
