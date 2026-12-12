@@ -6,8 +6,8 @@
    "waiting": 3
   },
   "a0a6z2": {
-   "no_answer": 20,
-   "sent": 23,
+   "no_answer": 21,
+   "sent": 24,
    "waiting": 1
   },
   "a0a7a5": {
@@ -21,9 +21,9 @@
    "waiting": 1
   },
   "a0a7b9": {
-   "no_answer": 14,
+   "no_answer": 13,
    "sent": 35,
-   "waiting": 1
+   "waiting": 0
   },
   "a0a7d2": {
    "no_answer": 19,
@@ -126,9 +126,9 @@
    "waiting": 2
   },
   "a0b7h8": {
-   "no_answer": 18,
+   "no_answer": 17,
    "sent": 46,
-   "waiting": 2
+   "waiting": 1
   },
   "a0b8o9": {
    "no_answer": 5,
@@ -171,8 +171,8 @@
    "waiting": 0
   },
   "a0b9l8": {
-   "no_answer": 5,
-   "sent": 17,
+   "no_answer": 6,
+   "sent": 18,
    "waiting": 1
   },
   "a0b9n5": {
@@ -227,7 +227,7 @@
   }
  },
  "frozen": false,
- "updated_at": "2026-12-12 16:19",
+ "updated_at": "2026-12-12 16:24",
  "window": {
   "from": "2026-12-02",
   "to": "2026-12-16"
