@@ -1,0 +1,463 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .mg { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .mg h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .mg h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .mg p { margin: 0; }
+  .mg-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .mg-lede { font-size: var(--cds-font-size-body); line-height: 1.6; max-width: 75ch; margin-top: var(--cds-gap-sm); }
+  .mg-lede b { font-variant-numeric: tabular-nums; }
+  .mg-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+  .mg-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .mg-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; margin: var(--cds-gap-xs) 0; }
+  .mg-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .mg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); }
+  .mg-funnel { display: flex; flex-direction: column; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-md); }
+  .mg-frow { display: grid; grid-template-columns: minmax(120px, 36%) 1fr auto; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
+  .mg-track { height: 22px; background: var(--cds-chart-grid); border-radius: 4px; overflow: hidden; }
+  .mg-fill { display: block; height: 100%; width: 0; border-radius: 4px; }
+  .mg-fnum { font-variant-numeric: tabular-nums; text-align: right; min-width: 80px; }
+  .mg-table-wrap { overflow-x: auto; }
+  .mg table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .mg th, .mg td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .mg th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .mg td.n, .mg th.n { text-align: right; }
+  .mg-chart { position: relative; min-height: 220px; }
+  .mg-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .mg-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .mg-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .mg-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .mg-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); line-height: 1.5; }
+  .mg-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  .mg-good { color: var(--color-ok); }
+  .mg-bad { color: var(--color-bad); }
+  .mg details { font-size: var(--cds-font-size-caption); line-height: 1.6; }
+  .mg details summary { cursor: pointer; color: var(--color-fg-muted); }
+  .mg details dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: var(--cds-gap-sm) 0 0; }
+  .mg details dt { font-weight: var(--cds-font-weight-medium); }
+  .mg details dd { margin: 0; color: var(--color-fg-muted); }
+</style>
+
+<div class="mg" data-read lang="en">
+  <header id="top">
+    <h1>Low-response CSP check-in: tracking and impact</h1>
+    <p class="mg-muted">A one-time CleverTap full page for 44 of 66 Delhi NCR CSPs that leave many bookings unanswered (22 are held back to compare). It shows his own bookings not answered on 2–16 Dec, ₹0 from them, and asks what makes bookings hard. Live 17 Dec 11:00, never after 24 Dec. Taps and answers come live from the tracking sheet; booking answer rates come from Metabase every hour.</p>
+    <p class="mg-lede"><b data-draw="kv" data-source="kpi" data-field="answered" data-row="0" class="dash-skeleton">—</b> of <b data-draw="kv" data-source="kpi" data-field="shown_group" data-row="0" class="dash-skeleton">—</b> CSPs have answered (<b data-draw="kv" data-source="kpi" data-field="ans_app" data-row="0" class="dash-skeleton">—</b> in the app, <b data-draw="kv" data-source="kpi" data-field="ans_call" data-row="0" class="dash-skeleton">—</b> on a call), and <b data-draw="kv" data-source="kpi" data-field="saw" data-row="0" class="dash-skeleton">—</b> have seen the page. <span data-draw="impactLine" data-source="impact" class="dash-skeleton">—</span></p>
+  </header>
+
+  <section id="tiles" aria-label="Headline">
+    <div class="mg-tiles">
+      <div class="mg-card"><div class="mg-label">Answered</div>
+        <div class="mg-big" data-draw="kv" data-source="kpi" data-field="answered" data-row="0">—</div>
+        <div class="mg-muted"><span data-draw="kv" data-fmt="pct" data-source="kpi" data-field="pct_answered" data-row="0">—</span> of the 44 shown</div></div>
+      <div class="mg-card"><div class="mg-label">Saw the full page</div>
+        <div class="mg-big" data-draw="kv" data-source="kpi" data-field="saw" data-row="0">—</div>
+        <div class="mg-muted"><span data-draw="kv" data-source="kpi" data-field="opens" data-row="0">—</span> openings in all</div></div>
+      <div class="mg-card"><div class="mg-label">Saw it, left without answering</div>
+        <div class="mg-big" data-draw="kv" data-source="kpi" data-field="left" data-row="0">—</div>
+        <div class="mg-muted">CSPs; the page comes back at their next app launch</div></div>
+      <div class="mg-card"><div class="mg-label">Not seen yet (ops to call from 20 Dec)</div>
+        <div class="mg-big" data-draw="kv" data-source="kpi" data-field="not_seen" data-row="0">—</div>
+        <div class="mg-muted">shown-group CSPs with no view and no call</div></div>
+      <div class="mg-card"><div class="mg-label">Openings that closed without the page</div>
+        <div class="mg-big" data-draw="kv" data-source="kpi" data-field="no_data" data-row="0">—</div>
+        <div class="mg-muted">numbers didn't load, or not on the list; see the table below</div></div>
+    </div>
+  </section>
+
+  <section class="mg-two" id="funnel-and-reasons">
+    <div class="mg-card" id="funnel">
+      <h2>From the 44 to an answer</h2>
+      <p class="mg-muted">Unique CSPs in the shown group at each step in the app. Phone answers are in the last row only.</p>
+      <div class="mg-funnel" data-source="funnel">
+        <div class="mg-frow"><span>Shown group</span><span class="mg-track"><i class="mg-fill" data-draw="fbar" data-key="group"></i></span><span class="mg-fnum"><b data-draw="fv" data-source="funnel" data-where="key=group" data-field="csps">—</b></span></div>
+        <div class="mg-frow"><span>Saw the full page</span><span class="mg-track"><i class="mg-fill" data-draw="fbar" data-key="full"></i></span><span class="mg-fnum"><b data-draw="fv" data-source="funnel" data-where="key=full" data-field="csps">—</b></span></div>
+        <div class="mg-frow"><span>Tapped बताइए, दिक्कत क्या है</span><span class="mg-track"><i class="mg-fill" data-draw="fbar" data-key="ask"></i></span><span class="mg-fnum"><b data-draw="fv" data-source="funnel" data-where="key=ask" data-field="csps">—</b></span></div>
+        <div class="mg-frow"><span>Picked a reason or typed</span><span class="mg-track"><i class="mg-fill" data-draw="fbar" data-key="picked"></i></span><span class="mg-fnum"><b data-draw="fv" data-source="funnel" data-where="key=picked" data-field="csps">—</b></span></div>
+        <div class="mg-frow"><span>Sent the answer in the app</span><span class="mg-track"><i class="mg-fill" data-draw="fbar" data-key="sent"></i></span><span class="mg-fnum"><b data-draw="fv" data-source="funnel" data-where="key=sent" data-field="csps">—</b></span></div>
+        <div class="mg-frow"><span>Answered, app or call</span><span class="mg-track"><i class="mg-fill" data-draw="fbar" data-key="all"></i></span><span class="mg-fnum"><b data-draw="fv" data-source="funnel" data-where="key=all" data-field="csps">—</b></span></div>
+      </div>
+      <p class="mg-err" data-draw="err" data-key="checkin"></p>
+    </div>
+    <div class="mg-card" id="reasons">
+      <h2>What makes bookings hard</h2>
+      <p class="mg-muted">CSPs who picked each reason (latest answer per CSP, app and calls). One CSP can pick several.</p>
+      <div class="mg-table-wrap">
+        <table data-source="reasons" data-row-key="key" aria-label="Reasons picked">
+          <thead><tr><th data-field="label">Reason</th><th class="n" data-field="csps">CSPs</th><th class="n" data-field="share">Of those who answered</th></tr></thead>
+          <tbody data-draw="reasonRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="mg-card" id="impact">
+    <h2>Impact: do shown CSPs answer more of their bookings?</h2>
+    <p class="mg-muted">Answer rate = bookings accepted or declined ÷ bookings sent. "Before" is 2–16 Dec, the window on the page. "After" is from launch, counting only bookings sent at least 24 hours ago. The held-back group is the comparison: the effect is the shown group's change minus the held-back group's change.</p>
+    <div class="mg-table-wrap" style="margin-top: var(--cds-gap-md)">
+      <table data-source="impact" data-row-key="group" aria-label="Answer rate before and after, shown vs held back">
+        <thead><tr><th data-field="label">Group</th><th class="n" data-field="csps">CSPs</th><th class="n" data-field="before">Before</th><th class="n" data-field="after">After</th><th class="n" data-field="change_pts">Change</th><th class="n" data-field="post_sent">Bookings after</th><th class="n" data-field="post_answered">Answered after</th></tr></thead>
+        <tbody data-draw="impactRows"></tbody>
+      </table>
+    </div>
+    <p class="mg-lede" style="margin-top: var(--cds-gap-md)">Shown minus held back: <b data-draw="kv" data-fmt="pp" data-source="did" data-field="effect_pts" data-row="0">—</b>. <span data-draw="didNote" data-source="did">—</span></p>
+    <div class="mg-chart" data-draw="impactChart" data-source="impact" role="img" aria-label="Answer rate before and after for shown and held-back CSPs"></div>
+    <div class="mg-legend"><span><i class="mg-sw" data-draw="sw" data-i="2"></i>Before (2–16 Dec)</span><span><i class="mg-sw" data-draw="sw" data-i="0"></i>After launch</span></div>
+    <p class="mg-note">Groups were split at random within each answer-rate band, so the held-back group shows what would have happened anyway. With 44 and 22 CSPs, small differences are noise; read it after a week of bookings.</p>
+    <p class="mg-err" data-draw="err" data-key="status"></p>
+  </section>
+
+  <section class="mg-two" id="lists">
+    <div class="mg-card" id="calls">
+      <h2>Ops call list</h2>
+      <p class="mg-muted">Shown-group CSPs who have not answered: never saw the page, or saw it and left. From 20 Dec, ops call and log the answer in the sheet's Calls tab.</p>
+      <div class="mg-table-wrap">
+        <table data-source="followup" data-row-key="csp_id" aria-label="CSPs to call">
+          <thead><tr><th data-field="csp_id">CSP</th><th data-field="state">State</th><th data-field="last">Last seen</th><th class="n" data-field="win_no_answer">Unanswered 2–16 Dec</th></tr></thead>
+          <tbody data-draw="followRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="mg-card" id="nodata">
+      <h2>Why openings closed without the page</h2>
+      <p class="mg-muted">Each opening that closed before showing anything. "Not on the list" from a shown-group CSP means his numbers are missing: check the hourly job.</p>
+      <div class="mg-table-wrap">
+        <table data-source="nodata" data-row-key="reason" aria-label="Why openings closed without the page">
+          <thead><tr><th data-field="label">Reason</th><th class="n" data-field="opens">Openings</th><th class="n" data-field="shown_csps">Shown-group CSPs</th></tr></thead>
+          <tbody data-draw="noDataRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="mg-card" id="texts">
+    <h2>What they wrote</h2>
+    <p class="mg-muted">Typed answers and call notes, newest first.</p>
+    <div class="mg-table-wrap">
+      <table data-source="texts" data-row-key="csp_id,at" aria-label="Typed answers">
+        <thead><tr><th data-field="at">When</th><th data-field="csp_id">CSP</th><th data-field="source">From</th><th data-field="reasons">Reasons</th><th data-field="text">Text</th></tr></thead>
+        <tbody data-draw="textRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mg-card" id="csps">
+    <h2>All 66 CSPs</h2>
+    <p class="mg-muted">Check-in state from the sheet (live); answer rates from the hourly refresh.</p>
+    <div class="mg-table-wrap">
+      <table data-source="csps" data-row-key="csp_id" aria-label="All 66 CSPs">
+        <thead><tr><th data-field="csp_id">CSP</th><th data-field="group">Group</th><th data-field="state">Check-in</th><th data-field="reasons">Reasons</th><th class="n" data-field="win_sent">Sent 2–16 Dec</th><th class="n" data-field="win_no_answer">No answer</th><th class="n" data-field="win_rate">Answer rate before</th><th class="n" data-field="post_rate">Answer rate after</th><th class="n" data-field="waiting">Waiting now</th></tr></thead>
+        <tbody data-draw="cspRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="defs">
+    <summary>How the numbers are worked out</summary>
+    <dl>
+      <dt>Booking sent</dt><dd>A booking that reached "awaiting CSP acceptance" for this CSP, counted once however often it was re-offered.</dd>
+      <dt>Answered</dt><dd>He accepted or declined it. No answer = sent minus answered.</dd>
+      <dt>Saw the page</dt><dd>The full page was drawn with his numbers (screen s-full in the sheet).</dd>
+      <dt>Answered the check-in</dt><dd>An "answer" row in the CheckIn tab, or a row in the Calls tab. Test CSP a0a0b1 and rows without an id are left out.</dd>
+      <dt>Reasons</dt><dd>out_of_area = bookings outside my area · cust_no_pickup = customer doesn't pick up · cust_price = customer refuses on price · short_staff = too few people · no_netbox = no NetBox · not_notified = I don't find out a booking came.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+dash.loader('checkin', {
+  description: "Turns the CheckIn tab's grid into one row per tracked event, naming the 12 columns by position.",
+  fn: ({ answer }) => {
+    if (answer && answer.error) throw new Error(typeof answer.error === 'string' ? answer.error : (answer.error.message || 'Sheet read failed'));
+    const cols = ['date', 'time', 'uid', 'app', 'event', 'page', 'screen', 'lang', 'oid', 't', 'extra', 'text'];
+    const rows = ((answer && answer.values) || []).slice(1).filter((r) => r && r[4]).map((r) => {
+      const o = {}; cols.forEach((c, i) => { o[c] = r[i] == null ? '' : String(r[i]).trim(); }); o.uid = o.uid.toLowerCase(); return o;
+    });
+    return { columns: cols, rows };
+  }
+});
+dash.loader('calls', {
+  description: "Reads the Calls tab (ops' phone answers) by position: csp_id, called_at, reasons, what he said, called_by.",
+  fn: ({ answer }) => {
+    if (answer && answer.error) throw new Error(typeof answer.error === 'string' ? answer.error : (answer.error.message || 'Sheet read failed'));
+    const cols = ['csp_id', 'called_at', 'reasons', 'said', 'called_by'];
+    const rows = ((answer && answer.values) || []).slice(1).filter((r) => r && r[0] && String(r[0]).trim()).map((r) => ({
+      csp_id: String(r[0]).toLowerCase().replace(/[^a-z0-9]/g, ''), called_at: r[1] == null ? '' : String(r[1]).trim(),
+      reasons: (String(r[2] == null ? '' : r[2]).toLowerCase().match(/[a-z_]+/g) || []).join(','),
+      said: r[3] == null ? '' : String(r[3]), called_by: r[4] == null ? '' : String(r[4])
+    }));
+    return { columns: cols, rows };
+  }
+});
+dash.loader('status', {
+  description: "Reads the Status tab (the hourly status.csv from Metabase) into rows, numbers as numbers. An empty or #REF! tab fails the load.",
+  fn: ({ answer }) => {
+    if (answer && answer.error) throw new Error(typeof answer.error === 'string' ? answer.error : (answer.error.message || 'Sheet read failed'));
+    const grid = (answer && answer.values) || [];
+    if (!grid.length || grid[0][0] !== 'csp_id') throw new Error('The Status tab has no data yet (it imports status.csv; give it a minute after the sheet is first opened).');
+    const cols = grid[0].map((c) => String(c));
+    const num = ['win_sent', 'win_answered', 'win_no_answer', 'win_rate', 'waiting', 'post_sent', 'post_answered', 'post_no_answer', 'post_rate'];
+    const rows = grid.slice(1).filter((r) => r && r[0]).map((r) => {
+      const o = {};
+      cols.forEach((c, i) => { const v = r[i] == null ? '' : String(r[i]).trim(); o[c] = num.indexOf(c) >= 0 ? (v === '' ? null : +v) : v; });
+      return o;
+    });
+    return { columns: cols, rows };
+  }
+});
+
+dash.calc('opens', {
+  title: 'Openings', description: 'One row per opening of the in-app (open id): whether the page showed, how far he got, why it closed early.',
+  inputs: ['checkin'],
+  fn: (checkin) => {
+    const test = ['a0a0b1'];
+    const by = new Map();
+    checkin.filter((r) => test.indexOf(r.uid) < 0).forEach((r) => {
+      const k = r.oid || (r.uid + r.date + r.time);
+      if (!by.has(k)) by.set(k, { oid: k, uid: r.uid, has_id: (!r.uid || r.uid === 'unknown') ? 'no' : 'yes', date: r.date, last: r.date + ' ' + r.time, full: false, ask: false, picked: false, sent: false, done: false, no_data: '', left: false });
+      const o = by.get(k);
+      if ((r.date + ' ' + r.time) > o.last) o.last = r.date + ' ' + r.time;
+      if (r.event === 'screen' && r.screen === 's-full') o.full = true;
+      if (r.event === 'cta_ask') { o.ask = true; o.full = true; }
+      if (r.event === 'reason' || r.event === 'text_typed') { o.picked = true; o.ask = true; o.full = true; }
+      if (r.event === 'answer') { o.sent = true; o.picked = true; o.ask = true; o.full = true; o.answer = r.extra; o.text = r.text; o.at = r.date + ' ' + r.time; }
+      if (r.event === 'screen' && r.screen === 's-done') o.done = true;
+      if (r.event === 'no_data') o.no_data = r.extra || 'unknown';
+      if (r.event === 'left_without_action') o.left = true;
+    });
+    return Array.from(by.values());
+  }
+});
+
+dash.calc('answers', {
+  title: 'Answers', description: 'Latest answer per CSP: the in-app answer row or an ops call, whichever is newer.',
+  inputs: ['opens', 'calls'],
+  fn: (opens, calls) => {
+    const m = new Map();
+    opens.filter((o) => o.sent && o.has_id === 'yes').forEach((o) => {
+      if (!m.has(o.uid) || o.at > m.get(o.uid).at) m.set(o.uid, { csp_id: o.uid, source: 'app', at: o.at, reasons: o.answer || '', text: o.text || '' });
+    });
+    calls.filter((c) => c.csp_id && c.csp_id !== 'a0a0b1').forEach((c) => {
+      const at = c.called_at || '';
+      if (!m.has(c.csp_id) || at > m.get(c.csp_id).at) m.set(c.csp_id, { csp_id: c.csp_id, source: 'call', at, reasons: c.reasons, text: c.said });
+    });
+    return Array.from(m.values());
+  }
+});
+
+dash.calc('kpi', {
+  title: 'Headline numbers', description: 'Shown-group size, answers, reach and follow-up counts, in one row.',
+  inputs: ['opens', 'answers', 'status'],
+  fn: (opens, answers, status) => {
+    const shown = status.filter((r) => r.group === 'shown').map((r) => r.csp_id);
+    const inShown = (u) => shown.indexOf(u) >= 0;
+    const ans = answers.filter((a) => inShown(a.csp_id));
+    const ansIds = new Set(ans.map((a) => a.csp_id));
+    const saw = new Set(opens.filter((o) => o.full && inShown(o.uid)).map((o) => o.uid));
+    const n = shown.length || 44;
+    return [{
+      shown_group: n, answered: ansIds.size, pct_answered: ansIds.size / n,
+      ans_app: ans.filter((a) => a.source === 'app').length, ans_call: ans.filter((a) => a.source === 'call').length,
+      saw: saw.size, opens: opens.length,
+      left: Array.from(saw).filter((u) => !ansIds.has(u)).length,
+      not_seen: shown.filter((u) => !saw.has(u) && !ansIds.has(u)).length,
+      no_data: opens.filter((o) => o.no_data).length
+    }];
+  }
+});
+
+dash.calc('funnel', {
+  title: 'Funnel', description: 'Unique shown-group CSPs at each step in the app, then app or call answers.',
+  inputs: ['opens', 'answers', 'status'],
+  fn: (opens, answers, status) => {
+    const shown = status.filter((r) => r.group === 'shown').map((r) => r.csp_id);
+    const w = opens.filter((o) => shown.indexOf(o.uid) >= 0);
+    const u = (f) => new Set(w.filter(f).map((o) => o.uid)).size;
+    return [
+      { key: 'group', csps: shown.length || 44 },
+      { key: 'full', csps: u((o) => o.full) },
+      { key: 'ask', csps: u((o) => o.ask) },
+      { key: 'picked', csps: u((o) => o.picked) },
+      { key: 'sent', csps: u((o) => o.sent) },
+      { key: 'all', csps: answers.filter((a) => shown.indexOf(a.csp_id) >= 0).length }
+    ];
+  }
+});
+
+dash.calc('reasons', {
+  title: 'Reasons', description: 'CSPs who picked each reason in their latest answer, and the share of everyone who answered.',
+  inputs: ['answers'],
+  fn: (answers) => {
+    const L = [['out_of_area', 'बुकिंग मेरे इलाके के बाहर की आती है'], ['cust_no_pickup', 'ग्राहक फ़ोन नहीं उठाता'], ['cust_price', 'ग्राहक पैसे सुनकर मना कर देता है'], ['short_staff', 'लड़के कम हैं, या लाइन ठीक करने में लगे रहते हैं'], ['no_netbox', 'नेटबॉक्स नहीं है'], ['not_notified', 'बुकिंग आने का पता नहीं चलता'], ['text_only', 'Only typed text, no reason picked']];
+    const n = answers.length;
+    return L.map(([k, label]) => {
+      const c = k === 'text_only' ? answers.filter((a) => !a.reasons && a.text).length : answers.filter((a) => (',' + a.reasons.replace(/[|]/g, ',') + ',').indexOf(',' + k + ',') >= 0).length;
+      return { key: k, label, csps: c, share: n ? c / n : 0 };
+    });
+  }
+});
+
+dash.calc('impact', {
+  title: 'Answer rate before vs after', description: 'Shown vs held back: bookings answered ÷ sent on 2–16 Dec and after launch (bookings sent 24 h+ ago), summed over CSPs.',
+  inputs: ['status'],
+  fn: (status) => {
+    return [['shown', 'Shown'], ['control', 'Held back']].map(([g, label]) => {
+      const r = status.filter((x) => x.group === g);
+      const ws = d3.sum(r, (x) => x.win_sent), wa = d3.sum(r, (x) => x.win_answered);
+      const ps = d3.sum(r, (x) => x.post_sent), pa = d3.sum(r, (x) => x.post_answered);
+      const before = ws ? wa / ws : null, after = ps ? pa / ps : null;
+      return { group: g, label, csps: r.length, before, after, change_pts: before != null && after != null ? 100 * (after - before) : null, post_sent: ps, post_answered: pa };
+    });
+  }
+});
+
+dash.calc('did', {
+  title: 'Effect (difference in differences)', description: "Shown group's change in answer rate minus the held-back group's change, in percentage points.",
+  inputs: ['impact'],
+  fn: (impact) => {
+    const s = impact.find((x) => x.group === 'shown'), c = impact.find((x) => x.group === 'control');
+    const e = s && c && s.change_pts != null && c.change_pts != null ? s.change_pts - c.change_pts : null;
+    return [{ effect_pts: e, post_sent: (s ? s.post_sent : 0) + (c ? c.post_sent : 0) }];
+  }
+});
+
+dash.calc('followup', {
+  title: 'Ops call list', description: 'Shown-group CSPs with no answer yet: not seen, or seen and left.',
+  inputs: ['status', 'opens', 'answers'],
+  fn: (status, opens, answers) => {
+    const ans = new Set(answers.map((a) => a.csp_id));
+    return status.filter((s) => s.group === 'shown' && !ans.has(s.csp_id)).map((s) => {
+      const o = opens.filter((x) => x.uid === s.csp_id);
+      const saw = o.some((x) => x.full);
+      const last = o.reduce((m, x) => (x.last > m ? x.last : m), '');
+      return { csp_id: s.csp_id, state: saw ? 'Saw it, left' : (o.length ? 'Opened, page did not show' : 'Not seen'), last, win_no_answer: s.win_no_answer };
+    }).sort((a, b) => (a.state === b.state ? (b.win_no_answer || 0) - (a.win_no_answer || 0) : a.state < b.state ? 1 : -1));
+  }
+});
+
+dash.calc('nodata', {
+  title: 'Closed without the page', description: 'Openings that closed before the page showed, by reason, and how many shown-group CSPs hit each.',
+  inputs: ['opens', 'status'],
+  fn: (opens, status) => {
+    const shown = status.filter((r) => r.group === 'shown').map((r) => r.csp_id);
+    const L = { not_in_list: 'Not on the list (held back or no numbers)', no_id: 'No CSP id from CleverTap', timeout: 'Numbers file too slow (8 s)', bad_json: 'Numbers file unreadable', xhr_error: 'Could not request the numbers' };
+    const m = new Map();
+    opens.filter((o) => o.no_data).forEach((o) => {
+      const k = o.no_data;
+      if (!m.has(k)) m.set(k, { reason: k, label: L[k] || ('Numbers file error ' + k), opens: 0, ids: new Set() });
+      const x = m.get(k); x.opens += 1; if (shown.indexOf(o.uid) >= 0) x.ids.add(o.uid);
+    });
+    return Array.from(m.values()).map((x) => ({ reason: x.reason, label: x.label, opens: x.opens, shown_csps: x.ids.size }));
+  }
+});
+
+dash.calc('texts', {
+  title: 'Typed answers', description: 'Answers with typed text or call notes, newest first.',
+  inputs: ['answers'],
+  fn: (answers) => answers.filter((a) => a.text).map((a) => ({ at: a.at, csp_id: a.csp_id, source: a.source, reasons: a.reasons.replace(/[|]/g, ', '), text: a.text })).sort((a, b) => (a.at < b.at ? 1 : -1))
+});
+
+dash.calc('csps', {
+  title: 'All 66 CSPs', description: 'One row per CSP: group, check-in state and reasons from the sheet, answer rates from the hourly refresh.',
+  inputs: ['status', 'opens', 'answers'],
+  fn: (status, opens, answers) => {
+    const am = new Map(answers.map((a) => [a.csp_id, a]));
+    return status.map((s) => {
+      const o = opens.filter((x) => x.uid === s.csp_id), a = am.get(s.csp_id);
+      const state = s.group !== 'shown' ? 'Held back' : a ? ('Answered (' + a.source + ')') : o.some((x) => x.full) ? 'Saw it, no answer' : 'Not seen';
+      return { csp_id: s.csp_id, group: s.group === 'shown' ? 'Shown' : 'Held back', state, reasons: a ? a.reasons.replace(/[|]/g, ', ') : '',
+        win_sent: s.win_sent, win_no_answer: s.win_no_answer, win_rate: s.win_rate, post_rate: s.post_rate, waiting: s.waiting };
+    }).sort((x, y) => (x.group === y.group ? (x.state < y.state ? -1 : x.state > y.state ? 1 : (y.win_no_answer || 0) - (x.win_no_answer || 0)) : x.group === 'Shown' ? -1 : 1));
+  }
+});
+
+window.lrFmt = (kind, v) => {
+  if (v == null || v === '' || (typeof v === 'number' && isNaN(v))) return '—';
+  if (kind === 'pct') return d3.format('.0%')(v);
+  if (kind === 'pp') return (v > 0 ? '+' : '') + d3.format('.1f')(v) + ' pts';
+  return d3.format(',')(v);
+};
+window.lrSettle = (el, status) => { if (status !== 'loading') el.classList.remove('dash-skeleton'); };
+window.lrRows = (tb, src, cols, empty, numCols) => {
+  const d = dash.data(src);
+  tb.replaceChildren();
+  if (d.status !== 'ok') { if (d.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = cols(null).length; td.textContent = "This table didn't load. Open Sources to see why."; } return; }
+  if (!d.data.length) { const td = tb.insertRow().insertCell(); td.colSpan = cols(null).length; td.textContent = empty; return; }
+  d.data.forEach((r) => {
+    const tr = tb.insertRow(); tr.setAttribute('data-key', r.__key || '');
+    cols(r).forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (numCols.indexOf(i) >= 0) td.className = 'n'; });
+  });
+};
+
+dash.draw('kv', (el) => {
+  const d = dash.data(el.getAttribute('data-source'));
+  const r = d.status === 'ok' && d.data && d.data[0];
+  el.textContent = r ? lrFmt(el.getAttribute('data-fmt'), r[el.getAttribute('data-field')]) : '—';
+  lrSettle(el, d.status);
+});
+dash.draw('impactLine', (el) => {
+  const d = dash.data('impact');
+  lrSettle(el, d.status);
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Answer rates are not loaded yet.' : '—'; return; }
+  const s = d.data.find((x) => x.group === 'shown'), c = d.data.find((x) => x.group === 'control');
+  if (!s || s.after == null) { el.textContent = 'On 2–16 Dec the shown group answered ' + lrFmt('pct', s && s.before) + ' of bookings and the held-back group ' + lrFmt('pct', c && c.before) + '; after-launch rates appear a day after launch.'; return; }
+  el.textContent = 'Since launch the shown group answers ' + lrFmt('pct', s.after) + ' of bookings (was ' + lrFmt('pct', s.before) + '); the held-back group ' + lrFmt('pct', c.after) + ' (was ' + lrFmt('pct', c.before) + ').';
+});
+dash.draw('didNote', (el) => {
+  const d = dash.data('did');
+  lrSettle(el, d.status);
+  const r = d.status === 'ok' && d.data[0];
+  el.textContent = !r || r.effect_pts == null ? 'Shows once both groups have bookings after launch.' : (r.post_sent < 300 ? 'Based on ' + r.post_sent + ' bookings after launch, too few to call yet.' : 'Based on ' + r.post_sent + ' bookings after launch.');
+});
+dash.draw('fv', (el) => {
+  const d = dash.data('funnel');
+  const key = (el.getAttribute('data-where') || '').split('=')[1];
+  const r = d.status === 'ok' ? d.data.find((x) => x.key === key) : null;
+  el.textContent = r ? lrFmt('', r.csps) : '—';
+});
+dash.draw('fbar', (el) => {
+  const d = dash.data('funnel');
+  const key = el.getAttribute('data-key');
+  if (d.status !== 'ok' || !d.data.length) { el.style.width = '0'; return; }
+  const top = d.data[0].csps || 0, r = d.data.find((x) => x.key === key);
+  el.style.width = top && r ? (100 * r.csps / top) + '%' : '0';
+  el.style.background = (key === 'sent' || key === 'all') ? dash.colors[1] : dash.colors[0];
+});
+dash.draw('sw', (el) => { el.style.background = +el.getAttribute('data-i') === 2 ? 'var(--cds-chart-muted)' : dash.colors[+el.getAttribute('data-i') || 0]; });
+dash.draw('err', (el) => {
+  const d = dash.data(el.getAttribute('data-key'));
+  el.textContent = d.status === 'error' ? ("This part didn't load: " + (d.message || 'open Sources to see why.')) : '';
+});
+
+dash.draw('reasonRows', (tb) => lrRows(tb, 'reasons', (r) => r ? (r.__key = r.key, [r.label, lrFmt('', r.csps), lrFmt('pct', r.share)]) : [0, 0, 0], 'No answers yet.', [1, 2]));
+dash.draw('impactRows', (tb) => lrRows(tb, 'impact', (r) => r ? (r.__key = r.group, [r.label, lrFmt('', r.csps), lrFmt('pct', r.before), lrFmt('pct', r.after), lrFmt('pp', r.change_pts), lrFmt('', r.post_sent), lrFmt('', r.post_answered)]) : [0, 0, 0, 0, 0, 0, 0], '—', [1, 2, 3, 4, 5, 6]));
+dash.draw('followRows', (tb) => lrRows(tb, 'followup', (r) => r ? (r.__key = r.csp_id, [r.csp_id, r.state, r.last || '—', lrFmt('', r.win_no_answer)]) : [0, 0, 0, 0], 'Everyone in the shown group has answered.', [3]));
+dash.draw('noDataRows', (tb) => lrRows(tb, 'nodata', (r) => r ? (r.__key = r.reason, [r.label, lrFmt('', r.opens), lrFmt('', r.shown_csps)]) : [0, 0, 0], 'None so far.', [1, 2]));
+dash.draw('textRows', (tb) => lrRows(tb, 'texts', (r) => r ? (r.__key = r.csp_id + ',' + r.at, [r.at, r.csp_id, r.source, r.reasons || '—', r.text]) : [0, 0, 0, 0, 0], 'No typed answers yet.', []));
+dash.draw('cspRows', (tb) => lrRows(tb, 'csps', (r) => r ? (r.__key = r.csp_id, [r.csp_id, r.group, r.state, r.reasons || '—', lrFmt('', r.win_sent), lrFmt('', r.win_no_answer), r.win_rate == null ? '—' : r.win_rate + '%', r.post_rate == null ? '—' : r.post_rate + '%', lrFmt('', r.waiting)]) : [0, 0, 0, 0, 0, 0, 0, 0, 0], '—', [4, 5, 6, 7, 8]));
+
+dash.draw('impactChart', (el) => {
+  const d = dash.data('impact');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? "This chart didn't load." : ''; return; }
+  const pts = [];
+  d.data.forEach((r) => { pts.push({ g: r.label, k: 'Before', v: r.before }); pts.push({ g: r.label, k: 'After', v: r.after }); });
+  const W = el.clientWidth || 320, H = 200, m = { t: 20, r: 12, b: 28, l: 40 };
+  const x0 = d3.scaleBand().domain(d.data.map((r) => r.label)).range([m.l, W - m.r]).padding(0.3);
+  const x1 = d3.scaleBand().domain(['Before', 'After']).range([0, x0.bandwidth()]).padding(0.1);
+  const y = d3.scaleLinear().domain([0, Math.max(0.8, d3.max(pts, (p) => p.v || 0) * 1.15)]).range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Answer rate before and after for shown and held-back CSPs');
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format('.0%')).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSize(0)).call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+  const tip = d3.select(el).append('div').attr('class', 'mg-tip').style('opacity', 0);
+  const P = pts.filter((p) => p.v != null);
+  svg.append('g').selectAll('rect').data(P).join('rect')
+    .attr('x', (p) => x0(p.g) + x1(p.k)).attr('width', x1.bandwidth()).attr('y', (p) => y(p.v)).attr('height', (p) => y(0) - y(p.v)).attr('rx', 2)
+    .style('fill', (p) => p.k === 'After' ? dash.colors[0] : 'var(--cds-chart-muted)')
+    .on('pointermove', (ev, p) => { const [mx, my] = d3.pointer(ev, el); tip.style('opacity', 1).style('left', Math.min(mx + 10, W - 160) + 'px').style('top', (my - 30) + 'px').text(p.g + ' · ' + p.k + ': ' + d3.format('.0%')(p.v)); })
+    .on('pointerleave', () => tip.style('opacity', 0));
+  svg.append('g').selectAll('text.v').data(P).join('text').attr('class', 'v')
+    .attr('x', (p) => x0(p.g) + x1(p.k) + x1.bandwidth() / 2).attr('y', (p) => y(p.v) - 4).attr('text-anchor', 'middle').text((p) => d3.format('.0%')(p.v));
+});
+</script>
