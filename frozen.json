@@ -1,0 +1,531 @@
+{
+ "compare_ids": [
+  "a0a7a4",
+  "a0a7a6",
+  "a0a7a9",
+  "a0a7g7",
+  "a0a7g9",
+  "a0a7i8",
+  "a0b5m7",
+  "a0b5p0",
+  "a0b5p1",
+  "a0b5q7",
+  "a0b5q8",
+  "a0b5r9",
+  "a0b5w5",
+  "a0b5z7",
+  "a0b6c5",
+  "a0b6e0",
+  "a0b6f2",
+  "a0b6f5",
+  "a0b6j4",
+  "a0b6k4",
+  "a0b6l0",
+  "a0b6l5",
+  "a0b6p8",
+  "a0b6q5",
+  "a0b6t1",
+  "a0b6t7",
+  "a0b6t8",
+  "a0b6y3",
+  "a0b7b7",
+  "a0b7e9",
+  "a0b7f7",
+  "a0b8p8",
+  "a0b8r9",
+  "a0b8u7",
+  "a0b8w6",
+  "a0b8y8",
+  "a0b9b5",
+  "a0b9c9",
+  "a0b9f2",
+  "a0b9g3",
+  "a0b9i8",
+  "a0b9k1",
+  "a0b9m7",
+  "a0b9n1",
+  "a0b9n2",
+  "a0b9u8",
+  "a0b9u9",
+  "a0b9v1",
+  "a0b9z1",
+  "a0b9z5",
+  "a0c0a1",
+  "a0c0c8"
+ ],
+ "csps": {
+  "a0a6z2": {
+   "answered": 6,
+   "sent": 35
+  },
+  "a0a7a4": {
+   "answered": 32,
+   "sent": 65
+  },
+  "a0a7a5": {
+   "answered": 11,
+   "sent": 68
+  },
+  "a0a7a6": {
+   "answered": 27,
+   "sent": 54
+  },
+  "a0a7a9": {
+   "answered": 12,
+   "sent": 30
+  },
+  "a0a7b8": {
+   "answered": 26,
+   "sent": 53
+  },
+  "a0a7b9": {
+   "answered": 25,
+   "sent": 42
+  },
+  "a0a7c1": {
+   "answered": 10,
+   "sent": 31
+  },
+  "a0a7d2": {
+   "answered": 23,
+   "sent": 43
+  },
+  "a0a7f7": {
+   "answered": 6,
+   "sent": 24
+  },
+  "a0a7g1": {
+   "answered": 12,
+   "sent": 20
+  },
+  "a0a7g7": {
+   "answered": 17,
+   "sent": 28
+  },
+  "a0a7g9": {
+   "answered": 7,
+   "sent": 15
+  },
+  "a0a7i8": {
+   "answered": 13,
+   "sent": 21
+  },
+  "a0a9w2": {
+   "answered": 11,
+   "sent": 18
+  },
+  "a0b5m7": {
+   "answered": 11,
+   "sent": 22
+  },
+  "a0b5o6": {
+   "answered": 16,
+   "sent": 49
+  },
+  "a0b5p0": {
+   "answered": 6,
+   "sent": 12
+  },
+  "a0b5p1": {
+   "answered": 9,
+   "sent": 16
+  },
+  "a0b5q7": {
+   "answered": 13,
+   "sent": 23
+  },
+  "a0b5q8": {
+   "answered": 3,
+   "sent": 13
+  },
+  "a0b5r9": {
+   "answered": 7,
+   "sent": 21
+  },
+  "a0b5s4": {
+   "answered": 19,
+   "sent": 43
+  },
+  "a0b5t3": {
+   "answered": 8,
+   "sent": 22
+  },
+  "a0b5u1": {
+   "answered": 11,
+   "sent": 19
+  },
+  "a0b5u8": {
+   "answered": 9,
+   "sent": 19
+  },
+  "a0b5w5": {
+   "answered": 6,
+   "sent": 26
+  },
+  "a0b5x8": {
+   "answered": 10,
+   "sent": 29
+  },
+  "a0b5z0": {
+   "answered": 9,
+   "sent": 23
+  },
+  "a0b5z6": {
+   "answered": 24,
+   "sent": 47
+  },
+  "a0b5z7": {
+   "answered": 3,
+   "sent": 14
+  },
+  "a0b6a3": {
+   "answered": 19,
+   "sent": 48
+  },
+  "a0b6c5": {
+   "answered": 37,
+   "sent": 65
+  },
+  "a0b6c6": {
+   "answered": 40,
+   "sent": 103
+  },
+  "a0b6c9": {
+   "answered": 33,
+   "sent": 62
+  },
+  "a0b6d0": {
+   "answered": 4,
+   "sent": 9
+  },
+  "a0b6d4": {
+   "answered": 8,
+   "sent": 15
+  },
+  "a0b6e0": {
+   "answered": 7,
+   "sent": 24
+  },
+  "a0b6f2": {
+   "answered": 12,
+   "sent": 56
+  },
+  "a0b6f3": {
+   "answered": 5,
+   "sent": 14
+  },
+  "a0b6f5": {
+   "answered": 9,
+   "sent": 15
+  },
+  "a0b6h7": {
+   "answered": 3,
+   "sent": 14
+  },
+  "a0b6j4": {
+   "answered": 5,
+   "sent": 12
+  },
+  "a0b6k4": {
+   "answered": 3,
+   "sent": 12
+  },
+  "a0b6k9": {
+   "answered": 2,
+   "sent": 11
+  },
+  "a0b6l0": {
+   "answered": 5,
+   "sent": 14
+  },
+  "a0b6l5": {
+   "answered": 12,
+   "sent": 59
+  },
+  "a0b6m0": {
+   "answered": 24,
+   "sent": 39
+  },
+  "a0b6p3": {
+   "answered": 11,
+   "sent": 18
+  },
+  "a0b6p8": {
+   "answered": 10,
+   "sent": 16
+  },
+  "a0b6q5": {
+   "answered": 4,
+   "sent": 13
+  },
+  "a0b6t0": {
+   "answered": 16,
+   "sent": 30
+  },
+  "a0b6t1": {
+   "answered": 3,
+   "sent": 13
+  },
+  "a0b6t7": {
+   "answered": 10,
+   "sent": 29
+  },
+  "a0b6t8": {
+   "answered": 13,
+   "sent": 37
+  },
+  "a0b6u0": {
+   "answered": 10,
+   "sent": 34
+  },
+  "a0b6u2": {
+   "answered": 6,
+   "sent": 16
+  },
+  "a0b6v3": {
+   "answered": 44,
+   "sent": 73
+  },
+  "a0b6w0": {
+   "answered": 24,
+   "sent": 57
+  },
+  "a0b6x4": {
+   "answered": 8,
+   "sent": 19
+  },
+  "a0b6y3": {
+   "answered": 11,
+   "sent": 45
+  },
+  "a0b7a6": {
+   "answered": 2,
+   "sent": 11
+  },
+  "a0b7b1": {
+   "answered": 11,
+   "sent": 20
+  },
+  "a0b7b7": {
+   "answered": 17,
+   "sent": 28
+  },
+  "a0b7e5": {
+   "answered": 10,
+   "sent": 18
+  },
+  "a0b7e7": {
+   "answered": 6,
+   "sent": 22
+  },
+  "a0b7e9": {
+   "answered": 5,
+   "sent": 16
+  },
+  "a0b7f3": {
+   "answered": 8,
+   "sent": 26
+  },
+  "a0b7f7": {
+   "answered": 7,
+   "sent": 18
+  },
+  "a0b7h7": {
+   "answered": 14,
+   "sent": 55
+  },
+  "a0b7h8": {
+   "answered": 37,
+   "sent": 61
+  },
+  "a0b8o2": {
+   "answered": 5,
+   "sent": 18
+  },
+  "a0b8o9": {
+   "answered": 3,
+   "sent": 14
+  },
+  "a0b8p8": {
+   "answered": 8,
+   "sent": 18
+  },
+  "a0b8r0": {
+   "answered": 18,
+   "sent": 66
+  },
+  "a0b8r9": {
+   "answered": 3,
+   "sent": 14
+  },
+  "a0b8u7": {
+   "answered": 7,
+   "sent": 23
+  },
+  "a0b8v9": {
+   "answered": 24,
+   "sent": 39
+  },
+  "a0b8w6": {
+   "answered": 27,
+   "sent": 52
+  },
+  "a0b8x4": {
+   "answered": 13,
+   "sent": 43
+  },
+  "a0b8y8": {
+   "answered": 15,
+   "sent": 31
+  },
+  "a0b9a9": {
+   "answered": 5,
+   "sent": 11
+  },
+  "a0b9b5": {
+   "answered": 13,
+   "sent": 30
+  },
+  "a0b9c9": {
+   "answered": 6,
+   "sent": 23
+  },
+  "a0b9f2": {
+   "answered": 5,
+   "sent": 25
+  },
+  "a0b9g3": {
+   "answered": 36,
+   "sent": 60
+  },
+  "a0b9h2": {
+   "answered": 13,
+   "sent": 33
+  },
+  "a0b9i3": {
+   "answered": 20,
+   "sent": 34
+  },
+  "a0b9i8": {
+   "answered": 13,
+   "sent": 21
+  },
+  "a0b9i9": {
+   "answered": 4,
+   "sent": 20
+  },
+  "a0b9j1": {
+   "answered": 12,
+   "sent": 42
+  },
+  "a0b9k1": {
+   "answered": 9,
+   "sent": 39
+  },
+  "a0b9l8": {
+   "answered": 14,
+   "sent": 22
+  },
+  "a0b9m6": {
+   "answered": 8,
+   "sent": 20
+  },
+  "a0b9m7": {
+   "answered": 8,
+   "sent": 16
+  },
+  "a0b9n1": {
+   "answered": 7,
+   "sent": 12
+  },
+  "a0b9n2": {
+   "answered": 32,
+   "sent": 51
+  },
+  "a0b9n5": {
+   "answered": 9,
+   "sent": 46
+  },
+  "a0b9r9": {
+   "answered": 21,
+   "sent": 45
+  },
+  "a0b9t2": {
+   "answered": 11,
+   "sent": 22
+  },
+  "a0b9u7": {
+   "answered": 8,
+   "sent": 13
+  },
+  "a0b9u8": {
+   "answered": 3,
+   "sent": 11
+  },
+  "a0b9u9": {
+   "answered": 7,
+   "sent": 14
+  },
+  "a0b9v1": {
+   "answered": 7,
+   "sent": 24
+  },
+  "a0b9y2": {
+   "answered": 9,
+   "sent": 35
+  },
+  "a0b9y9": {
+   "answered": 8,
+   "sent": 19
+  },
+  "a0b9z1": {
+   "answered": 6,
+   "sent": 11
+  },
+  "a0b9z2": {
+   "answered": 15,
+   "sent": 38
+  },
+  "a0b9z4": {
+   "answered": 18,
+   "sent": 32
+  },
+  "a0b9z5": {
+   "answered": 5,
+   "sent": 12
+  },
+  "a0c0a0": {
+   "answered": 22,
+   "sent": 45
+  },
+  "a0c0a1": {
+   "answered": 4,
+   "sent": 14
+  },
+  "a0c0a6": {
+   "answered": 13,
+   "sent": 24
+  },
+  "a0c0c8": {
+   "answered": 14,
+   "sent": 35
+  },
+  "a0c0e7": {
+   "answered": 3,
+   "sent": 17
+  },
+  "a0c0f7": {
+   "answered": 15,
+   "sent": 36
+  },
+  "a0c0g1": {
+   "answered": 8,
+   "sent": 24
+  },
+  "a0c0g4": {
+   "answered": 11,
+   "sent": 40
+  }
+ },
+ "frozen_at": "2026-12-14 19:10"
+}

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Low-response CSP check-in — per-CSP numbers for the CleverTap full page, and the impact read.
 
-Brief: Mukul, 12 Dec 2026. 66 Delhi NCR CSPs, 44 shown / 22 held back (cohort.csv). Live 17 Dec 11:00, never after 24 Dec.
+Brief: Mukul, 12 Dec 2026, changed by GROW-384 (14 Dec): all 66 Delhi NCR CSPs are shown (no holdout), live 14 Dec,
+never after 24 Dec. Comparison = similar CSPs that were not targeted (frozen at launch, see compare_ids).
 
 Definitions (the CSP sees exactly what the team reads afterwards):
   booking sent  = a booking (OBJECT_ID) that reached AWAITING_CSP_ACCEPTANCE for this CSP in the window,
@@ -10,7 +11,7 @@ Definitions (the CSP sees exactly what the team reads afterwards):
                   (AWAITING_TECHNICIAN_ASSIGNMENT / AWAITING_SLOT_PROPOSAL) or DECLINED
   no answer     = sent - answered
   waiting now   = bookings whose latest state for this CSP is AWAITING_CSP_ACCEPTANCE (offered in the last 7 days)
-Window shown on the page: the 15 days before launch, 2–16 Dec 2026 (IST). Frozen into frozen.json at the first run
+Window shown on the page: the 15 days before launch, 29 Nov–13 Dec 2026 (IST). Frozen into frozen.json at the first run
 after FREEZE_AT, so a late answer can't move the number after the page went out.
 
 Impact (status.csv, both groups): answer rate in the window vs after launch. After-launch bookings count only when
@@ -25,10 +26,11 @@ import csv, io, json, os, subprocess, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
-WIN_FROM = datetime(2026, 12, 2, tzinfo=IST)
-WIN_TO = datetime(2026, 12, 17, tzinfo=IST)            # exclusive
-LAUNCH = datetime(2026, 12, 17, 11, 0, tzinfo=IST)
-FREEZE_AT = datetime(2026, 12, 17, 9, 0, tzinfo=IST)   # numbers on the page are fixed from here on
+WIN_FROM = datetime(2026, 11, 29, tzinfo=IST)
+WIN_TO = datetime(2026, 12, 14, tzinfo=IST)            # exclusive
+LAUNCH = datetime(2026, 12, 14, 20, 0, tzinfo=IST)     # set to the real go-live time
+FREEZE_AT = datetime(2026, 12, 14, 19, 0, tzinfo=IST)  # numbers on the page are fixed from here on
+COMPARE_MIN_SENT, COMPARE_RATE = 10, (0.20, 0.63)      # Mukul's selection rule, applied to non-targeted CSPs
 TEST_ID = "a0a0b1"                                     # test CSP: sample numbers so a test phone sees the page
 TEST_NUMBERS = {"sent": 55, "no_answer": 35, "waiting": 3}
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,7 +65,7 @@ def counts(id_list, start, end):
     """bookings sent / answered per CSP, offered in [start, end)."""
     rows = query(f"""
     WITH c AS (SELECT EXECUTION_CANDIDATE_ID x, MAX_BY(CSP_ID, UPDATED_AT) csp, MAX_BY(OBJECT_ID, UPDATED_AT) obj
-               FROM {SRC}.INSTALL_EXECUTION_CANDIDATES WHERE _FIVETRAN_ACTIVE = TRUE AND CSP_ID IN ({id_list}) GROUP BY 1),
+               FROM {SRC}.INSTALL_EXECUTION_CANDIDATES WHERE _FIVETRAN_ACTIVE = TRUE {'AND CSP_ID IN (%s)' % id_list if id_list else ''} GROUP BY 1),
     t AS (SELECT EXECUTION_CANDIDATE_ID x,
             MIN(IFF(TO_STATE = 'AWAITING_CSP_ACCEPTANCE' AND FROM_STATE <> 'AWAITING_CSP_ACCEPTANCE', OCCURRED_AT, NULL)) offered,
             MAX(IFF(FROM_STATE = 'AWAITING_CSP_ACCEPTANCE' AND TO_STATE IN ('AWAITING_TECHNICIAN_ASSIGNMENT', 'AWAITING_SLOT_PROPOSAL', 'DECLINED'), 1, 0)) ans
@@ -115,13 +117,22 @@ def main():
 
     fz_path = os.path.join(HERE, "frozen.json")
     if os.path.exists(fz_path):
-        win = json.load(open(fz_path, encoding="utf-8"))["csps"]
+        fz = json.load(open(fz_path, encoding="utf-8"))
+        win, cmp_ids = fz["csps"], fz.get("compare_ids", [])
     else:
-        win = counts(id_list, WIN_FROM, WIN_TO)
+        allwin = counts(None, WIN_FROM, WIN_TO)
+        win = {c: allwin.get(c, {"sent": 0, "answered": 0}) for c in ids}
+        lo, hi = COMPARE_RATE
+        cmp_ids = sorted(c for c, v in allwin.items() if c not in ids and c != TEST_ID and v["sent"] >= COMPARE_MIN_SENT
+                         and lo <= v["answered"] / v["sent"] <= hi)
+        for c in cmp_ids:
+            win[c] = allwin[c]
         if now >= FREEZE_AT:
-            json.dump({"frozen_at": now.strftime("%Y-%m-%d %H:%M"), "csps": win},
+            json.dump({"frozen_at": now.strftime("%Y-%m-%d %H:%M"), "csps": win, "compare_ids": cmp_ids},
                       open(fz_path, "w", encoding="utf-8"), indent=1, sort_keys=True)
-            print("froze window numbers at", now.strftime("%Y-%m-%d %H:%M"))
+            print("froze window numbers at", now.strftime("%Y-%m-%d %H:%M"), "· compare group", len(cmp_ids))
+    cohort = cohort + [{"csp_id": c, "group": "compare"} for c in cmp_ids if c not in ids]
+    id_list = ",".join("'%s'" % r["csp_id"] for r in cohort)
     wait = waiting(id_list, now)
     post_end = now - timedelta(hours=24)
     post = counts(id_list, LAUNCH, post_end) if post_end > LAUNCH else {}
@@ -155,8 +166,8 @@ def main():
                          wait.get(c, 0), p["sent"], p["answered"], p["sent"] - p["answered"], rate(p["answered"], p["sent"]),
                          "yes" if a else "no", a["source"] if a else "", a["answered_at"] if a else "", data["updated_at"]])
     tot = sum(v["sent"] for v in win.values()), sum(v["sent"] - v["answered"] for v in win.values())
-    print("data.json · %d shown CSPs · window sent %d, no answer %d · waiting now %d · answers %d"
-          % (len(page) - 1, tot[0], tot[1], sum(wait.values()), len(ans)))
+    print("data.json · %d shown CSPs · window sent %d, no answer %d (all groups) · compare %d · answers %d"
+          % (len(page) - 1, tot[0], tot[1], len(cmp_ids), len(ans)))
 
 
 if __name__ == "__main__":
