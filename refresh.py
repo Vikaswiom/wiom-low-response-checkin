@@ -146,6 +146,8 @@ def main():
         w = win.get(c, {"sent": 0, "answered": 0})
         if w["sent"] - w["answered"] <= 0:       # nothing unanswered: point 1 would be false, so no page
             continue
+        if c in ans:                             # answered already (app or call): never show the page again
+            continue
         page[c] = {"sent": w["sent"], "no_answer": w["sent"] - w["answered"], "waiting": wait.get(c, 0)}
     page[TEST_ID] = dict(TEST_NUMBERS)
     data = {"updated_at": now.strftime("%Y-%m-%d %H:%M"), "frozen": os.path.exists(fz_path),

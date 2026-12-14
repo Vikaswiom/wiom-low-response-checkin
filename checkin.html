@@ -263,8 +263,12 @@ function showSample(){
   if(v==='why'||v==='done'){ask();var o=document.querySelectorAll('.opt');pick(o[1]);pick(o[4])}
   if(v==='done')send();
 }
+var LS_KEY='lr_checkin_answered';
+function answeredBefore(id){try{return window.localStorage&&localStorage.getItem(LS_KEY)===id}catch(e){return false}}
+function markAnswered(id){try{if(window.localStorage&&id)localStorage.setItem(LS_KEY,id)}catch(e){}}
 function load(){
   var id=cspId();
+  if(id&&id!=='a0a0b1'&&answeredBefore(id)){noData('answered_before');return}
   if(!id){
     if(ctBridge()){noData('no_id');return}
     setTimeout(function(){if(ctBridge())noData('no_id');else showSample()},1200);
@@ -317,6 +321,7 @@ function send(){
   var keys=pickedKeys(),t=txtVal(),p={reasons:keys.join(','),n_reasons:keys.length,text_len:t.length,csp_id:cspId()};
   for(var i=0;i<keys.length;i++)p['r_'+keys[i]]=1;
   ctOnce('Answer_Sent',p);
+  markAnswered(cspId());
   sheetOnce('answer',keys.join(','),t);
   go('s-done');
 }
