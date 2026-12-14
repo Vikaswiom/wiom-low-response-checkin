@@ -67,7 +67,7 @@ textarea::placeholder{color:#A49BB4}
 <div class="h"><span class="hl"><span class="v-no">0</span> बुकिंग</span> का आपने जवाब नहीं दिया</div>
 <div class="sub">Wiom ने <span class="v-sent">0</span> बुकिंग भेजी थीं।</div>
 <div class="out">
-<div class="row"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M7 5h10M7 9.5h10M7 5h3.5a4.5 4.5 0 0 1 0 9H7l7 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt"><span class="hl"><span class="v-no">0</span> × ₹300 = ₹<span class="v-amt">0</span></span> आप कमा सकते थे</span></div>
+<div class="row"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M7 5h10M7 9.5h10M7 5h3.5a4.5 4.5 0 0 1 0 9H7l7 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt"><span class="hl"><span class="v-no">0</span> × ₹<span class="v-rate">300</span> = ₹<span class="v-amt">0</span></span> आप कमा सकते थे</span></div>
 <div class="row"><span class="ico r"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7l6 6 4-4 6 6M20 10v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt r">ऐसा ही चला तो आपको नया काम कम मिलेगा</span></div>
 </div>
 <p class="ask">अगर कोई दिक्कत आ रही है तो व्योम को बतायें</p>
@@ -80,7 +80,7 @@ textarea::placeholder{color:#A49BB4}
 <div class="b">
 <div class="tag l">एक सवाल</div>
 <p class="qh">बुकिंग लेने में दिक्कत क्या आती है?</p>
-<p class="qs">जो सही हो, चुनिए।</p>
+<p class="qs">जितनी भी वजहें सही हों, <b>सब चुनें</b>। एक से ज़्यादा चुन सकते हैं।</p>
 <button class="opt" type="button" data-r="out_of_area" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>बुकिंग मेरे इलाके के बाहर की आती है</span></button>
 <button class="opt" type="button" data-r="cust_no_pickup" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>ग्राहक फ़ोन नहीं उठाता</span></button>
 <button class="opt" type="button" data-r="cust_price" aria-pressed="false" onclick="pick(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>ग्राहक पैसे सुनकर मना कर देता है</span></button>
@@ -249,26 +249,31 @@ function noData(reason){
 }
 function show(d){
   me=d;
-  setAll('v-no',d.no_answer);setAll('v-sent',d.sent);setAll('v-amt',inr(d.no_answer*300));
+  setAll('v-no',d.no_answer);setAll('v-sent',d.sent);var rt=(d.rate===300||d.rate===750)?d.rate:300;setAll('v-rate',rt);setAll('v-amt',inr(d.no_answer*rt));
   document.getElementById('v-wait').textContent=d.waiting;
   if(!(d.waiting>0))document.getElementById('waitSome').className='wait hide';
   go('s-full');
-  ctOnce('Shown',{no_answer:d.no_answer,sent:d.sent,waiting:d.waiting,csp_id:cspId()});
+  if(!PREVIEW)countShow(cspId());
+  ctOnce('Shown',{no_answer:d.no_answer,sent:d.sent,waiting:d.waiting,rate:d.rate||300,csp_id:cspId()});
 }
 var PREVIEW=0;
 function showSample(){
   PREVIEW=1;SHEET_OK=false;
-  show({sent:55,no_answer:35,waiting:3});
+  show({sent:55,no_answer:35,waiting:3,rate:750});
   var v=SHEET_Q.screen||'';
   if(v==='why'||v==='done'){ask();var o=document.querySelectorAll('.opt');pick(o[1]);pick(o[4])}
   if(v==='done')send();
 }
 var LS_KEY='lr_checkin_answered';
 function answeredBefore(id){try{return window.localStorage&&localStorage.getItem(LS_KEY)===id}catch(e){return false}}
+var MAX_SHOWS=5,LS_N='lr_checkin_shows';
+function shownCount(id){try{var v=JSON.parse(localStorage.getItem(LS_N)||'{}');return v[id]||0}catch(e){return 0}}
+function countShow(id){try{var v=JSON.parse(localStorage.getItem(LS_N)||'{}');v[id]=(v[id]||0)+1;localStorage.setItem(LS_N,JSON.stringify(v))}catch(e){}}
 function markAnswered(id){try{if(window.localStorage&&id)localStorage.setItem(LS_KEY,id)}catch(e){}}
 function load(){
   var id=cspId();
   if(id&&id!=='a0a0b1'&&answeredBefore(id)){noData('answered_before');return}
+  if(id&&id!=='a0a0b1'&&shownCount(id)>=MAX_SHOWS){noData('shown_max');return}
   if(!id){
     if(ctBridge()){noData('no_id');return}
     setTimeout(function(){if(ctBridge())noData('no_id');else showSample()},1200);

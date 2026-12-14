@@ -32,7 +32,8 @@ LAUNCH = datetime(2026, 12, 14, 20, 48, tzinfo=IST)    # CleverTap in-app 179726
 FREEZE_AT = datetime(2026, 12, 14, 19, 0, tzinfo=IST)  # numbers on the page are fixed from here on
 COMPARE_MIN_SENT, COMPARE_RATE = 10, (0.20, 0.63)      # Mukul's selection rule, applied to non-targeted CSPs
 TEST_ID = "a0a0b1"                                     # test CSP: sample numbers so a test phone sees the page
-TEST_NUMBERS = {"sent": 55, "no_answer": 35, "waiting": 3}
+TEST_NUMBERS = {"sent": 55, "no_answer": 35, "waiting": 3, "rate": 750}
+DEFAULT_RATE = 300                                     # CSPs with no install verification yet
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = "PROD_DB.CSP_TAS_SERVICE_CSP_TAS_SERVICE"
 
@@ -88,6 +89,15 @@ def waiting(id_list, now):
     return {r["csp"]: int(r["waiting"]) for r in rows}
 
 
+def rates(id_list):
+    """per-install payout the CSP gets now (latest PAYOUT_AMOUNT_RS: 750 for Dominance opt-ins, else 300)."""
+    rows = query(f"""
+    SELECT LOWER(CSP_ID) csp, MAX_BY(PAYOUT_AMOUNT_RS, CREATED_AT) amt
+    FROM PROD_DB.CSP_RECHARGE_AUTOMATION_SERVICE_PUBLIC.INSTALL_VERIFICATIONS
+    WHERE COALESCE(_FIVETRAN_ACTIVE, TRUE) AND PAYOUT_AMOUNT_RS IS NOT NULL AND LOWER(CSP_ID) IN ({id_list}) GROUP BY 1""")
+    return {r["csp"]: int(r["amt"]) for r in rows}
+
+
 def answers():
     url = os.environ.get("ANSWERS_CSV_URL", "").strip()
     if not url:
@@ -131,6 +141,11 @@ def main():
             json.dump({"frozen_at": now.strftime("%Y-%m-%d %H:%M"), "csps": win, "compare_ids": cmp_ids},
                       open(fz_path, "w", encoding="utf-8"), indent=1, sort_keys=True)
             print("froze window numbers at", now.strftime("%Y-%m-%d %H:%M"), "· compare group", len(cmp_ids))
+    if "rates" not in fz if os.path.exists(fz_path) else False:
+        fz["rates"] = rates(",".join("'%s'" % c for c in ids))
+        json.dump(fz, open(fz_path, "w", encoding="utf-8"), indent=1, sort_keys=True)
+        print("froze payout rates:", sorted(set(fz["rates"].values())))
+    pay = fz.get("rates", {}) if os.path.exists(fz_path) else {}
     cohort = cohort + [{"csp_id": c, "group": "compare"} for c in cmp_ids if c not in ids]
     id_list = ",".join("'%s'" % r["csp_id"] for r in cohort)
     wait = waiting(id_list, now)
@@ -148,7 +163,8 @@ def main():
             continue
         if c in ans:                             # answered already (app or call): never show the page again
             continue
-        page[c] = {"sent": w["sent"], "no_answer": w["sent"] - w["answered"], "waiting": wait.get(c, 0)}
+        page[c] = {"sent": w["sent"], "no_answer": w["sent"] - w["answered"], "waiting": wait.get(c, 0),
+                   "rate": pay.get(c, DEFAULT_RATE)}
     page[TEST_ID] = dict(TEST_NUMBERS)
     data = {"updated_at": now.strftime("%Y-%m-%d %H:%M"), "frozen": os.path.exists(fz_path),
             "window": {"from": WIN_FROM.strftime("%Y-%m-%d"), "to": (WIN_TO - timedelta(days=1)).strftime("%Y-%m-%d")},
