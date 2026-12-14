@@ -96,6 +96,31 @@ function answers_() {
   }
   return csv_(rows);
 }
+/* ?action=rows&callback=fn : JSONP for the public dashboard. Events with no typed text and no test ids; Calls with csp_id, time, reason keys only. */
+function rows_(cb) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), tz = 'Asia/Kolkata', ev = [], calls = [];
+  var sh = ss.getSheetByName(PAGES.lowresp_checkin.tab);
+  if (sh && sh.getLastRow() > 1) {
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+    for (var i = 0; i < v.length; i++) {
+      var uid = String(v[i][2] || '').trim().toLowerCase();
+      if (!uid || TEST_UIDS[uid]) continue;
+      ev.push([ymd_(v[i][0], tz, 'yyyy-MM-dd') + ' ' + ymd_(v[i][1], tz, 'HH:mm:ss'), uid, String(v[i][4]), String(v[i][6]), String(v[i][8]), String(v[i][10]).substring(0, 200)]);
+    }
+  }
+  var c = calls_(ss);
+  if (c.getLastRow() > 1) {
+    var w = c.getRange(2, 1, c.getLastRow() - 1, 3).getValues();
+    for (var j = 0; j < w.length; j++) {
+      var id = String(w[j][0] || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!id || TEST_UIDS[id]) continue;
+      calls.push([id, ymd_(w[j][1], tz, 'yyyy-MM-dd HH:mm').substring(0, 16), keys_(String(w[j][2]).toLowerCase())]);
+    }
+  }
+  var body = JSON.stringify({ at: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm'), events: ev, calls: calls });
+  if (!cb) return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(cb + '(' + body + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
 var HEADER = ['date', 'time (IST)', 'uid', 'app', 'event', 'page', 'screen', 'lang', 'open_id', 't', 'extra', 'text'];
 var TEST_UIDS = { a0a0b1: 1, unknown: 1 };   /* excluded from unique counts in stats */
 
@@ -121,6 +146,7 @@ function doGet(e) {
   var cb = p.callback ? String(p.callback).replace(/[^\w.$]/g, '') : '';
 
   if (action === 'answers') return answers_();
+  if (action === 'rows') return rows_(cb);
 
   if (action === 'ping') {
     var o = { ok: true, pages: {} }, k;

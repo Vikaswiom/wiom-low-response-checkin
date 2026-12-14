@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Low-response CSP check-in · live tracking</title>
+<style>
+:root{--fg:#1d1b20;--mut:#6b6670;--line:#e6e1e8;--bg:#faf8fb;--card:#fff;--pink:#d9008d;--pink2:#f6d3ea;--ok:#0a7a3e;--bad:#c0262d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:26px}
+h1{font-size:26px;font-weight:600;margin:0}h2{font-size:17px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:13px}.lede{font-size:15px;max-width:80ch;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;margin:4px 0}
+.lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.frow{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.track{height:20px;background:#f0ecf2;border-radius:4px;overflow:hidden}.fill{height:100%;background:var(--pink);border-radius:4px}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:500}
+.wrap{overflow-x:auto}.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}
+.p-ans{background:#dff3e7;color:var(--ok)}.p-left{background:#fdeaea;color:var(--bad)}.p-none{background:#eee;color:var(--mut)}.p-cap{background:var(--pink2);color:var(--pink)}
+.err{color:var(--bad)}.good{color:var(--ok)}.bad{color:var(--bad)}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
+details{font-size:13px;color:var(--mut)}
+</style></head>
+<body><main>
+<header>
+  <h1>Low-response CSP check-in: live tracking</h1>
+  <p class="mut">CleverTap in-app 1797261942 · 66 Delhi NCR CSP owners · live 14 Dec 20:48 IST, ends 24 Dec · stops after an answer or 5 showings</p>
+  <p class="lede" id="lede">Loading…</p>
+  <p class="mut"><span id="at"></span> <button onclick="load()">Refresh</button></p>
+</header>
+
+<section class="tiles">
+  <div class="card"><div class="lbl">Answered</div><div class="big" id="k-ans">—</div><div class="mut" id="k-ans2"></div></div>
+  <div class="card"><div class="lbl">Saw the page</div><div class="big" id="k-saw">—</div><div class="mut" id="k-saw2"></div></div>
+  <div class="card"><div class="lbl">Saw, no answer yet</div><div class="big" id="k-left">—</div><div class="mut">comes back at next app open, up to 5 times</div></div>
+  <div class="card"><div class="lbl">Not seen yet</div><div class="big" id="k-not">—</div><div class="mut">haven't opened the app since launch</div></div>
+</section>
+
+<section class="two">
+  <div class="card"><h2>Funnel (CSPs)</h2><div id="funnel"></div>
+    <p class="mut">Each step counts CSPs who reached it at least once.</p></div>
+  <div class="card"><h2>Reasons given</h2><div id="reasons"></div>
+    <p class="mut">CSPs naming each reason (app + ops calls). A CSP can pick several. Typed answers stay in the sheet.</p></div>
+</section>
+
+<section class="card"><h2>Did answering improve? (answer rate on new bookings)</h2>
+  <div class="wrap"><table><thead><tr><th>Group</th><th class="n">CSPs</th><th class="n">Before (29 Nov–13 Dec)</th><th class="n">After launch</th><th class="n">Change</th><th class="n">Bookings after</th></tr></thead><tbody id="impact"></tbody></table></div>
+  <p class="mut" id="did"></p>
+  <p class="mut">After launch counts bookings once they've had 24 hours to be answered, so it fills in from 15 Dec night. The comparison is 52 CSPs that met the same rule (10+ bookings, answering 20–63%) but were not targeted; not a random holdout, so read the difference as a sign, not proof.</p>
+</section>
+
+<section class="card"><h2>Per CSP</h2>
+  <div class="wrap"><table><thead><tr><th>CSP</th><th>Status</th><th class="n">Not answered (window)</th><th class="n">Rate ₹</th><th class="n">Times shown</th><th>Last seen</th><th>Reasons</th><th class="n">Waiting now</th><th class="n">Answer rate before → after</th></tr></thead><tbody id="csps"></tbody></table></div>
+</section>
+
+<details><summary>How this works</summary>
+<p>Events come from the page itself (one row per view, screen and tap) through the tracking sheet, read live on every open of this page; ops call outcomes come from the sheet's Calls tab. Booking numbers (window, waiting, after launch) come from Snowflake via the refresh job (<a href="status.csv">status.csv</a>). Test CSP a0a0b1 is excluded. No names, phones or typed text are shown here.</p>
+</details>
+</main>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbwZwc6h7J1XrekqTMi6gfOUveqn2RehFAmmdhSrD6wysI7X9bySU8HlrPvEvg6SIc69QA/exec';
+var RN={out_of_area:'बुकिंग इलाके के बाहर की',cust_no_pickup:'ग्राहक फ़ोन नहीं उठाता',cust_price:'ग्राहक पैसे सुनकर मना करता है',short_staff:'लड़के कम हैं',no_netbox:'नेटबॉक्स नहीं है',not_notified:'बुकिंग आने का पता नहीं चलता',text:'Typed only (no reason ticked)'};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pct(a,b){return b?Math.round(100*a/b)+'%':'—'}
+function jsonp(url,ms){return new Promise(function(res,rej){var cb='cb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t=setTimeout(function(){done();rej(new Error('timeout'))},ms);
+  function done(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()}
+  window[cb]=function(d){done();res(d)};s.onerror=function(){done();rej(new Error('load'))};s.src=url+(url.indexOf('?')>0?'&':'?')+'callback='+cb+'&x='+Date.now();document.body.appendChild(s)})}
+function csv(t){var L=t.trim().split(/\r?\n/),h=L[0].split(',');return L.slice(1).map(function(l){var v=l.split(','),o={};h.forEach(function(k,i){o[k]=v[i]});return o})}
+function bars(el,rows,max){$(el).innerHTML=rows.map(function(r){var w=max?Math.round(100*r[1]/max):0;return '<div class="frow"><span>'+esc(r[0])+'</span><div class="track"><div class="fill" style="width:'+w+'%"></div></div><span class="n">'+r[1]+(r[2]?' <span class="mut">'+r[2]+'</span>':'')+'</span></div>'}).join('')||'<p class="mut">No data yet.</p>'}
+
+function load(){
+  $('at').textContent='Loading…';
+  Promise.all([
+    jsonp(EXEC+'?action=rows',25000),
+    fetch('status.csv?x='+Date.now()).then(function(r){return r.text()}).then(csv),
+    fetch('data.json?x='+Date.now()).then(function(r){return r.json()})
+  ]).then(function(a){draw(a[0],a[1],a[2])}).catch(function(e){$('at').innerHTML='<span class="err">Could not load ('+esc(e.message)+'). Press Refresh.</span>'});
+}
+
+function draw(R,status,data){
+  var shown=status.filter(function(s){return s.group==='shown'}),ids={},by={};
+  shown.forEach(function(s){ids[s.csp_id]=1;by[s.csp_id]={s:s,opens:{},full:0,ask:0,pick:0,ans:0,reasons:{},last:'',cap:0,nodata:''}});
+  R.events.forEach(function(e){var t=e[0],u=e[1],ev=e[2],sc=e[3],oid=e[4],x=e[5],c=by[u];if(!c)return;
+    if(ev==='view'){c.opens[oid]=1}
+    if(ev==='screen'&&sc==='s-full'){c.full=1;if(t>c.last)c.last=t}
+    if(ev==='cta_ask')c.ask=1;
+    if(ev==='reason'||ev==='text_typed')c.pick=1;
+    if(ev==='answer'){c.ans=1;c.pick=1;c.reasons={};(x||'').split(/[,|]/).forEach(function(k){k=k.trim();if(k)c.reasons[k]=1});if(!Object.keys(c.reasons).length)c.reasons.text=1}
+    if(ev==='no_data'&&x){c.nodata=x;if(x==='shown_max')c.cap=1}
+  });
+  R.calls.forEach(function(r){var c=by[r[0]];if(!c)return;c.ans=c.ans||2;(r[2]||'').split('|').forEach(function(k){if(k)c.reasons[k]=1})});
+  var L=Object.keys(by).map(function(k){return by[k]}),n=L.length;
+  var saw=L.filter(function(c){return c.full}).length,ans=L.filter(function(c){return c.ans}).length,ansApp=L.filter(function(c){return c.ans===1}).length;
+  var left=L.filter(function(c){return c.full&&!c.ans}).length,not=L.filter(function(c){return !c.full&&!c.ans}).length,opens=L.reduce(function(a,c){return a+Object.keys(c.opens).length},0);
+  $('k-ans').textContent=ans;$('k-ans2').textContent=pct(ans,n)+' of '+n+' · '+ansApp+' in app, '+(ans-ansApp)+' on call';
+  $('k-saw').textContent=saw;$('k-saw2').textContent=pct(saw,n)+' of '+n+' · '+opens+' openings in all';
+  $('k-left').textContent=left;$('k-not').textContent=not;
+  $('lede').innerHTML='<b>'+ans+'</b> of '+n+' CSPs have told us why they leave bookings unanswered; <b>'+saw+'</b> have seen the page so far.';
+  $('at').textContent='Events read live at '+R.at+' IST · bookings updated '+(data.updated_at||'—')+' IST';
+  bars('funnel',[['Targeted',n],['Saw the full page',saw,pct(saw,n)],['Tapped “अपनी दिक्कत बतायें”',L.filter(function(c){return c.ask}).length],['Picked or typed a reason',L.filter(function(c){return c.pick}).length],['Sent an answer (app)',ansApp,pct(ansApp,n)]],n);
+  var rc={};L.forEach(function(c){Object.keys(c.reasons).forEach(function(k){rc[k]=(rc[k]||0)+1})});
+  bars('reasons',Object.keys(rc).sort(function(a,b){return rc[b]-rc[a]}).map(function(k){return[RN[k]||k,rc[k]]}),Math.max.apply(null,[1].concat(Object.keys(rc).map(function(k){return rc[k]}))));
+  var G=[['shown','Shown (66)'],['compare','Similar, not targeted']],out={};
+  $('impact').innerHTML=G.map(function(g){var S=status.filter(function(s){return s.group===g[0]}),ws=0,wa=0,ps=0,pa=0;
+    S.forEach(function(s){ws+=+s.win_sent;wa+=+s.win_answered;ps+=+s.post_sent;pa+=+s.post_answered});
+    var b=ws?wa/ws:null,a=ps?pa/ps:null;out[g[0]]={b:b,a:a};
+    var ch=(a!=null&&b!=null)?Math.round(100*(a-b)):null;
+    return '<tr><td>'+g[1]+'</td><td class="n">'+S.length+'</td><td class="n">'+pct(wa,ws)+'</td><td class="n">'+(a!=null?pct(pa,ps):'—')+'</td><td class="n '+(ch>0?'good':ch<0?'bad':'')+'">'+(ch!=null?(ch>0?'+':'')+ch+' pts':'—')+'</td><td class="n">'+ps+'</td></tr>'}).join('');
+  var s1=out.shown,c1=out.compare;
+  $('did').textContent=(s1.a!=null&&c1.a!=null)?'Effect (shown change minus comparison change): '+(function(v){return(v>0?'+':'')+v})(Math.round(100*((s1.a-s1.b)-(c1.a-c1.b))))+' pts':'Effect: not enough bookings after launch yet.';
+  L.sort(function(a,b){var o=function(c){return c.ans?2:c.full?0:1};return o(a)-o(b)||(+b.s.win_no_answer)-(+a.s.win_no_answer)});
+  $('csps').innerHTML=L.map(function(c){var s=c.s,d=(data.csps||{})[s.csp_id]||{};
+    var st=c.ans===1?'<span class="pill p-ans">Answered</span>':c.ans===2?'<span class="pill p-ans">Answered (call)</span>':c.cap?'<span class="pill p-cap">Shown 5×, no answer</span>':c.full?'<span class="pill p-left">Saw, no answer</span>':'<span class="pill p-none">Not seen</span>';
+    var rs=Object.keys(c.reasons).map(function(k){return RN[k]||k}).join(', ');
+    return '<tr><td>'+esc(s.csp_id)+'</td><td>'+st+'</td><td class="n">'+s.win_no_answer+'</td><td class="n">'+(d.rate||'—')+'</td><td class="n">'+Object.keys(c.opens).length+'</td><td>'+esc(c.last.slice(5,16))+'</td><td>'+esc(rs)+'</td><td class="n">'+s.waiting+'</td><td class="n">'+s.win_rate+'%'+(s.post_rate!==''&&s.post_rate!=null?' → '+s.post_rate+'%':'')+'</td></tr>'}).join('');
+}
+load();
+</script>
+</body></html>
