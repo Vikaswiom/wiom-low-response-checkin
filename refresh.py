@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 IST = timezone(timedelta(hours=5, minutes=30))
 WIN_FROM = datetime(2026, 11, 29, tzinfo=IST)
 WIN_TO = datetime(2026, 12, 14, tzinfo=IST)            # exclusive
-LAUNCH = datetime(2026, 12, 14, 20, 0, tzinfo=IST)     # set to the real go-live time
+LAUNCH = datetime(2026, 12, 14, 20, 48, tzinfo=IST)    # CleverTap in-app 1797261263 went live
 FREEZE_AT = datetime(2026, 12, 14, 19, 0, tzinfo=IST)  # numbers on the page are fixed from here on
 COMPARE_MIN_SENT, COMPARE_RATE = 10, (0.20, 0.63)      # Mukul's selection rule, applied to non-targeted CSPs
 TEST_ID = "a0a0b1"                                     # test CSP: sample numbers so a test phone sees the page
