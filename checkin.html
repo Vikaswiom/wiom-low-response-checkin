@@ -67,13 +67,13 @@ textarea::placeholder{color:#A49BB4}
 <div class="h"><span class="hl"><span class="v-no">0</span> बुकिंग</span> का आपने जवाब नहीं दिया</div>
 <div class="sub">Wiom ने <span class="v-sent">0</span> बुकिंग भेजी थीं।</div>
 <div class="out">
-<div class="row"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M7 5h10M7 9.5h10M7 5h3.5a4.5 4.5 0 0 1 0 9H7l7 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt"><span class="hl">₹0</span> · इन <span class="v-no">0</span> बुकिंग से आपकी कमाई<span class="rs">हर लगे हुए कनेक्शन पर हर रिचार्ज ₹300 मिलते हैं।</span></span></div>
-<div class="row"><span class="ico r"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7l6 6 4-4 6 6M20 10v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt r">ऐसा ही चला तो आपको नया काम कम मिलेगा<span class="rs">जो जवाब देता है, काम उसी को मिलता है।</span></span></div>
+<div class="row"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M7 5h10M7 9.5h10M7 5h3.5a4.5 4.5 0 0 1 0 9H7l7 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt"><span class="hl"><span class="v-no">0</span> × ₹300 = ₹<span class="v-amt">0</span></span> आप कमा सकते थे</span></div>
+<div class="row"><span class="ico r"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7l6 6 4-4 6 6M20 10v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rt r">ऐसा ही चला तो आपको नया काम कम मिलेगा</span></div>
 </div>
-<p class="ask">Wiom जानना चाहता है कि दिक्कत कहाँ है।</p>
+<p class="ask">अगर कोई दिक्कत आ रही है तो व्योम को बतायें</p>
 <div class="sp"></div>
 </div>
-<button class="btn" type="button" onclick="ask()">बताइए, दिक्कत क्या है</button>
+<button class="btn" type="button" onclick="ask()">अपनी दिक्कत बतायें</button>
 </div>
 
 <div class="sc" id="s-why">
@@ -96,10 +96,10 @@ textarea::placeholder{color:#A49BB4}
 <div class="b">
 <div class="sp"></div>
 <div class="ann ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div class="h">आपकी बात <span class="hl">Wiom तक पहुँच गई</span></div>
-<div class="sub">Wiom की टीम इसे देखेगी।</div>
-<div class="wait" id="waitSome"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span>अभी <span class="hl"><span id="v-wait">0</span> बुकिंग</span> आपके जवाब का इंतज़ार कर रही हैं।</span></div>
-<p class="note">जो लगा सकते हैं, ले लीजिए। जो नहीं लगा सकते, वजह बताकर मना कर दीजिए। बिना जवाब मत छोड़िए।</p>
+<div class="h">आपकी बात <span class="hl">व्योम तक पहुँच गई है!</span></div>
+<div class="sub">व्योम की टीम जल्द ही इस पर ध्यान देगी।</div>
+<div class="wait" id="waitSome"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span>अभी <span class="hl"><span id="v-wait">0</span> बुकिंग</span> पर आपका जवाब बाकी है।</span></div>
+<p class="note">कृपया हर बुकिंग पर जवाब दें। जिन बुकिंग को इंस्टॉल कर सकते हैं, उन्हें स्वीकार करें। जो इंस्टॉल नहीं कर सकते, उनकी वजह बताकर मना करें। किसी भी बुकिंग को बिना जवाब न छोड़ें।</p>
 <div class="sp"></div>
 </div>
 <button class="btn" type="button" onclick="finish('bookings')">बुकिंग देखें</button>
@@ -236,6 +236,7 @@ function go(id){
   ctOnce('Screen_Viewed',{screen:id},'sv:'+id);
   sheet('screen');
 }
+function inr(n){var x=String(Math.round(n)),last=x.slice(-3),rest=x.slice(0,-3),out='';while(rest.length>2){out=','+rest.slice(-2)+out;rest=rest.slice(0,-2)}return (rest?rest+out+',':'')+last}
 function setAll(cls,v){var e=document.querySelectorAll('.'+cls);for(var i=0;i<e.length;i++)e[i].textContent=v}
 function dayHi(s){var p=String(s||'').split('-');if(p.length!==3)return '';return parseInt(p[2],10)+' '+MON_HI[parseInt(p[1],10)-1]}
 
@@ -248,7 +249,7 @@ function noData(reason){
 }
 function show(d){
   me=d;
-  setAll('v-no',d.no_answer);setAll('v-sent',d.sent);
+  setAll('v-no',d.no_answer);setAll('v-sent',d.sent);setAll('v-amt',inr(d.no_answer*300));
   document.getElementById('v-wait').textContent=d.waiting;
   if(!(d.waiting>0))document.getElementById('waitSome').className='wait hide';
   go('s-full');
