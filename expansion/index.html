@@ -205,6 +205,7 @@ function head(icon,ok,h,sub){return '<div class="ann'+(ok?' ok':'')+'" aria-hidd
 var CONSENT='<div class="terms"><b>₹10,000 वापस कटेंगे</b> अगर 15 दिन में लाइन न डले, जाँच में कमी मिले, या नए एरिया की 70% से कम बुकिंग का जवाब दें। <button type="button" onclick="seeTerms()">पूरी शर्तें</button><br>“हाँ” दबाने पर आप ये शर्तें मानते हैं।</div>',ERR='<div class="toast" id="err"></div>';
 var CALLB='<button class="callb" type="button" onclick="callHelp()">'+'हेल्पलाइन पर कॉल करें: 7836811111</button><div class="toast" id="toast">कॉल नहीं खुला? नंबर कॉपी हो गया है, फ़ोन में डालकर कॉल करें।</div>';
 
+function showMap(){if(S.img){$('img').src=S.img;cls('mapc',0,'hide')}}
 function render(){
   var s=S.state,a='<b>'+esc(S.area)+'</b>',h='',f='',det=0,full=SRC==='full';
   if(S.over&&(s==='Not chosen yet'||s==='Wants to know more')){
@@ -242,7 +243,7 @@ function render(){
   if(full&&s!=='Not chosen yet'&&s!=='Wants to know more')f+=btn('ठीक है',"finish('ok')");
   $('foot').innerHTML=f?ERR+f:'';cls('foot',!f,'hide');
   cls('x',!(full&&(s==='Not chosen yet'||s==='Wants to know more')),'hide');
-  if(S.img){$('img').src=S.img;cls('mapc',0,'hide')}
+  showMap();
   if(S.marks){$('marks').textContent=S.marks;cls('marksw',0,'hide')}
   $('mainb').scrollTop=0;go('s-main');
 }
@@ -282,10 +283,10 @@ function demo(s){return {ok:true,state:s,area:'कर्दमपुरी ए�
 function start(){
   if(DEMO){var m={'new':'Not chosen yet',expand:'Wants to expand',info:'Wants to know more',money:'Money sent',verify:'Verification due',live:'Area live',closed:'Closed',failed:'Failed'};take(demo(m[DEMO]||'Not chosen yet'));return}
   if(!ID||!KEY){if(SRC==='full')hideAll(ID?'not_in_list':'no_id');else go('s-off');return}
-  call({action:'state',img:1},function(r){
+  call({action:'state'},function(r){
     if(SRC==='full'&&(r.state!=='Not chosen yet'||r.over)){hideAll('already_'+r.state.toLowerCase().replace(/ /g,'_'));return}
     if(SRC==='full'&&r.shown>=r.max){hideAll('shown_max');return}
-    take(r);log('shown');if(SRC==='full')ct('Shown',{customers:r.n});
+    take(r);call({action:'map'},function(m){S.img=m.img;showMap()});log('shown');if(SRC==='full')ct('Shown',{customers:r.n});
   },function(){if(SRC==='full')hideAll('no_network');else go('s-off')});
 }
 start();
