@@ -191,6 +191,7 @@ textarea::placeholder{color:#A49BB4}
 
 <div class="hide"><span id="i-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h3l1.5 4.5L8.500 10a11 11 0 0 0 5.500 5.500l1.500-2L20 15v3a2 2 0 0 1-2 2A14 14 0 0 1 4 6a2 2 0 0 1 2-2z"/></svg></span><span id="i-rs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10M7 9.5h10M7 5h3.5a4.5 4.5 0 0 1 0 9H7l7 6"/></svg></span><span id="i-clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/></svg></span><span id="i-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><span id="i-eye"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg></span><span id="i-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6M12 16.500v.5"/><circle cx="12" cy="12" r="9"/></svg></span></div>
 <script>
+var INFO={},early=0;
 var EXEC='https://script.google.com/macros/s/AKfycbxSr10kv8v6H2qNFroDmRtvaWmflAx1HgB3VieCDY2X1BVp1gzA8mK91t7jf-rVR6TM2A/exec',PHONE='7836811111';
 /* CleverTap build: one private key per CSP. Banner build: the key comes in the link. */
 var KEYS={};
@@ -288,7 +289,7 @@ function take(r){var im=S&&S.img,nm=S&&S.nomap;S=r;if(im)S.img=im;if(nm)S.nomap=
 function fail(){busy=0;cls('saving',1,'hide');var i,e,a=['err','err2','err3','err4'];for(i=0;i<a.length;i++){e=$(a[i]);if(e){e.className='toast on';e.textContent='जवाब नहीं पहुँचा। इंटरनेट देखें और फिर दबाएँ।'}}var b=document.querySelectorAll('.btn,.opt');for(i=0;i<b.length;i++)b[i].disabled=false}
 /* A choice is shown as done only after the sheet has saved it. */
 function send(ev,reason,txt){
-  if(busy||leaving)return;busy=1;cls('saving',0,'hide');
+  if(busy||leaving)return;busy=1;early=0;cls('saving',0,'hide');
   var b=document.querySelectorAll('.btn,.opt'),i;for(i=0;i<b.length;i++)b[i].disabled=true;
   function ok(r){cls('saving',1,'hide');for(i=0;i<b.length;i++)b[i].disabled=false;
     if(r.applied){if(ev==='done')ct('Work_Done');else ct('Choice_Made',{choice:ev,reason:reason||''})}take(r)}
@@ -329,11 +330,21 @@ function demo(s){return {ok:true,state:s,area:'कर्दमपुरी ए�
 function start(){
   if(DEMO){var m={'new':'Not chosen yet',expand:'Wants to expand',info:'Wants to know more',money:'Money sent',verify:'Verification due',passed:'Verification passed',live:'Area live',closed:'Closed',failed:'Failed'};take(demo(m[DEMO]||'Not chosen yet'));return}
   if(!ID||!KEY){if(SRC==='full')hideAll(ID?'not_in_list':'no_id');else go('s-off');return}
-  call({action:'state'},function(r){
-    if(SRC==='full'&&(r.state!=='Not chosen yet'||r.over)){hideAll('already_'+r.state.toLowerCase().replace(/ /g,'_'));return}
-    if(SRC==='full'&&r.shown>=r.max){hideAll('shown_max');return}
-    take(r);call({action:'map'},function(m){S.img=m.img;showMap()},function(){S.nomap=1;showMap()});log('shown');if(SRC==='full')ct('Shown',{customers:r.n});
-  },function(){if(SRC==='full')hideAll('no_network');else go('s-off')});
+  function map(){call({action:'map'},function(m){if(S){S.img=m.img;showMap()}else pre=m.img},function(){if(S){S.nomap=1;showMap()}})}
+  var pre='',I=SRC==='full'?INFO[ID]:null;
+  if(I){
+    /* The offer text is already in this file, so it shows at once. The sheet is checked behind it. */
+    early=1;take({ok:true,state:'Not chosen yet',area:I[0],pin:I[1],n:I[2],inside:!!I[3],maps:I[4],marks:I[5],offer_end:'',over:false});
+    log('shown');ct('Shown',{customers:I[2]});map();
+    call({action:'state'},function(r){
+      if(!early||leaving)return;
+      if(r.state!=='Not chosen yet'||r.over){early=0;take(r);return}
+      S.offer_end=r.offer_end;
+      if($('s-main').className.indexOf('on')>0&&$('mainb').scrollTop<5)render();
+    });
+    return}
+  map();
+  call({action:'state'},function(r){take(r);if(pre){S.img=pre;showMap()}log('shown')},function(){if(SRC==='full')hideAll('no_network');else go('s-off')});
 }
 start();
 </script>
