@@ -97,17 +97,17 @@ textarea::placeholder{color:#A49BB4}
 <div class="b" id="mainb">
 <div id="status"></div>
 <div id="details">
-<div class="card map hide" id="mapc"><img id="img" alt="एरिया का नक्शा"><div class="cap"><span><i class="dot"></i>नीले निशान: वहाँ के ग्राहक</span><span class="osm">© OpenStreetMap</span></div></div>
+<div class="card map hide" id="mapc"><img id="img" alt="एरिया का नक्शा"><div class="cap"><span><i class="dot"></i>नीले निशान: जहाँ से बुकिंग आई थी</span><span class="osm">© OpenStreetMap</span></div></div>
 <div class="near"><span class="hide" id="marksw">पास में: <b id="marks"></b></span><button class="maplink" type="button" onclick="openMap()">Google Maps में खोलें</button></div>
 <div class="sec">कैसे होगा</div>
 <div class="out">
 <div class="row"><span class="num1">1</span><span class="rt">24 घंटे में हमारी टीम कॉल करेगी<span class="rs">एरिया और तारीख पक्की करने के लिए</span></span></div>
 <div class="row"><span class="num1">2</span><span class="rt"><span class="hl">₹10,000</span> आपको पहले मिलेंगे<span class="rs">कॉल पर पक्का होने के 24 से 48 घंटे में</span></span></div>
-<div class="row"><span class="num1">3</span><span class="rt">15 दिन में वहाँ लाइन डालें<span class="rs">पैसे मिलने के दिन से। लाइन डल जाए तो ऐप में “काम पूरा हो गया” दबाएँ</span></span></div>
-<div class="row"><span class="num1">4</span><span class="rt">हमारी टीम आकर जाँच करेगी<span class="rs">सब ठीक मिला तो इस एरिया की बुकिंग आपके पास आने लगेंगी</span></span></div>
+<div class="row"><span class="num1">3</span><span class="rt"><span id="t-do">15 दिन में वहाँ लाइन डालें</span><span class="rs" id="t-dos">पैसे मिलने के दिन से। लाइन डल जाए तो ऐप में “काम पूरा हो गया” दबाएँ</span></span></div>
+<div class="row"><span class="num1">4</span><span class="rt">हमारी टीम आकर जाँच करेगी<span class="rs">जाँच पास हुई तो एरिया आपके लिए चालू होगा। इस एरिया से नई बुकिंग आपको मिल सकती हैं</span></span></div>
 </div>
 <div class="sec" id="terms">₹10,000 कब वापस कटेंगे</div>
-<div class="note"><ul><li>15 दिन में लाइन नहीं डली</li><li>जाँच में कमी मिली</li><li>एरिया चालू होने के बाद 30 दिन में 70% से कम बुकिंग का जवाब दिया (कम से कम 5 बुकिंग आने पर)</li></ul>इनमें से कुछ भी हुआ, तो पूरे ₹10,000 आपके अगले पेआउट से कटेंगे।</div>
+<div class="note"><ul><li id="t-back">15 दिन में लाइन नहीं डली</li><li>जाँच में कमी मिली</li><li>एरिया चालू होने के बाद 30 दिन में 70% से कम बुकिंग का जवाब दिया (कम से कम 5 बुकिंग आने पर)</li></ul>इनमें से कुछ भी हुआ, तो पूरे ₹10,000 आपके अगले पेआउट से कटेंगे।</div>
 </div>
 <div class="sp"></div>
 </div>
@@ -133,7 +133,7 @@ textarea::placeholder{color:#A49BB4}
 <div class="ann" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.500c0 4.500-3 7.700-7 9.500-4-1.800-7-5-7-9.500V6z"/><path d="M9 12l2.200 2.200L15.200 10"/></svg></div>
 <div class="h">हमने यह <span class="hl">पहले ही सोचा है</span></div>
 <div class="sub">Wiom इन सब बातों को ध्यान में रखकर ही आपको यह एरिया बढ़ाने के लिए कह रहा है, और इसके लिए ₹10,000 की मदद भी दे रहा है।</div>
-<div class="sub"><b>Wiom ध्यान रखेगा कि नए एरिया से भी आपको आपके मौजूदा एरिया की तरह बुकिंग आती रहें।</b></div>
+<div class="sub"><b>इस एरिया से नई बुकिंग आपको मिल सकती हैं।</b></div>
 <div class="toast" id="err3"></div>
 <div class="sp"></div></div>
 <button class="btn" type="button" onclick="expand()">ठीक है, नेटवर्क बढ़ाना है</button>
@@ -144,7 +144,7 @@ textarea::placeholder{color:#A49BB4}
 <div class="sc" id="s-done">
 <div class="b"><div class="sp"></div>
 <div class="ann" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></div>
-<div class="h">क्या पूरी लाइन <span class="hl">डल गई है?</span></div>
+<div class="h" id="t-ask">क्या पूरी लाइन <span class="hl">डल गई है?</span></div>
 <div class="sub">हाँ कहने पर हमारी टीम 2 कामकाजी दिनों में जाँच के लिए आएगी। जाँच में कमी मिली तो ₹10,000 वापस कटेंगे।</div>
 <div class="toast" id="err4"></div>
 <div class="sp"></div></div>
@@ -202,10 +202,17 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function btn(t,f){return '<button class="btn" type="button" onclick="'+f+'">'+t+'</button>'}
 function ghost(t,f){return '<button class="ghost" type="button" onclick="'+f+'">'+t+'</button>'}
 function head(icon,ok,h,sub){return '<div class="ann'+(ok?' ok':'')+'" aria-hidden="true">'+$('i-'+icon).innerHTML+'</div><div class="h">'+h+'</div><div class="sub">'+sub+'</div>'}
-var CONSENT='<div class="terms"><b>₹10,000 वापस कटेंगे</b> अगर 15 दिन में लाइन न डले, जाँच में कमी मिले, या नए एरिया की 70% से कम बुकिंग का जवाब दें। <button type="button" onclick="seeTerms()">पूरी शर्तें</button><br>“हाँ” दबाने पर आप ये शर्तें मानते हैं।</div>',ERR='<div class="toast" id="err"></div>';
+var CONSENT='<div class="terms"><b>₹10,000 वापस कटेंगे</b> अगर 15 दिन में <span class="t-cond">लाइन न डले</span>, जाँच में कमी मिले, या नए एरिया की 70% से कम बुकिंग का जवाब दें। <button type="button" onclick="seeTerms()">पूरी शर्तें</button><br>“हाँ” दबाने पर आप ये शर्तें मानते हैं।</div>',ERR='<div class="toast" id="err"></div>';
 var CALLB='<button class="callb" type="button" onclick="callHelp()">'+'हेल्पलाइन पर कॉल करें: 7836811111</button><div class="toast" id="toast">कॉल नहीं खुला? नंबर कॉपी हो गया है, फ़ोन में डालकर कॉल करें।</div>';
 
 function showMap(){if(S.img){$('img').src=S.img;cls('mapc',0,'hide')}}
+/* CSPs already inside their own network need no new line: free splitter ports and reachable addresses are what gets checked. */
+function words(){if(!S.inside)return;var i,e;
+  $('t-do').textContent='15 दिन में वहाँ नेटवर्क तैयार करें';
+  $('t-dos').textContent='पैसे मिलने के दिन से। स्प्लिटर में खाली पोर्ट हों और वहाँ के पतों तक कनेक्शन पहुँच सके। फिर ऐप में “काम पूरा हो गया” दबाएँ';
+  $('t-back').textContent='15 दिन में नेटवर्क तैयार नहीं हुआ';
+  $('t-ask').innerHTML='क्या वहाँ नेटवर्क <span class="hl">तैयार है?</span>';
+  e=document.querySelectorAll('.t-cond');for(i=0;i<e.length;i++)e[i].textContent='नेटवर्क तैयार न हो'}
 function render(){
   var s=S.state,a='<b>'+esc(S.area)+'</b>',h='',f='',det=0,full=SRC==='full';
   if(S.over&&(s==='Not chosen yet'||s==='Wants to know more')){
@@ -225,15 +232,16 @@ function render(){
     f+=CONSENT+btn('हाँ, नेटवर्क बढ़ाना है','expand()')+ghost('नहीं बढ़ाना','no()');
   }else if(s==='Money sent'){
     det=1;
-    h=head('rs',1,'₹10,000 भेज दिए गए हैं',a)+'<div class="dates"><div><small>पैसे भेजे</small>'+d(S.paid_on)+'</div><div class="p"><small>लाइन डालनी है</small>'+d(S.expand_by)+' तक</div></div><div class="say">लाइन डल जाए तो नीचे “काम पूरा हो गया” दबाएँ। इससे हमारी टीम जाँच के लिए आएगी।</div>';
+    h=head('rs',1,'₹10,000 भेज दिए गए हैं',a)+'<div class="dates"><div><small>पैसे भेजे</small>'+d(S.paid_on)+'</div><div class="p"><small>काम पूरा करना है</small>'+d(S.expand_by)+' तक</div></div><div class="say">'+(S.inside?'नेटवर्क तैयार हो जाए':'लाइन डल जाए')+' तो नीचे “काम पूरा हो गया” दबाएँ। इससे हमारी टीम जाँच के लिए आएगी।</div>';
     f+=btn('काम पूरा हो गया','askDone()');
   }else if(s==='Verification due'){
-    h=S.verdict==='pass'?head('ok',1,'जाँच पूरी हो गई','सब ठीक मिला। अब '+a+' आपके लिए चालू किया जा रहा है।')
-      :head('eye',0,'हमारी टीम <span class="hl">जाँच के लिए आएगी</span>',a+'<br>2 कामकाजी दिनों में। जाँच ठीक रही तो यहाँ की बुकिंग आपके पास आने लगेंगी।');
+    h=head('eye',0,'हमारी टीम <span class="hl">जाँच के लिए आएगी</span>',a+'<br>2 कामकाजी दिनों में। जाँच पास हुई तो एरिया आपके लिए चालू होगा।');
+  }else if(s==='Verification passed'){
+    h=head('ok',1,'जाँच पास हो गई, <span class="hl">एरिया जल्द चालू होगा</span>',a+'<br>चालू होते ही यहाँ दिखेगा।');
   }else if(s==='Area live'){
-    h=head('ok',1,'एरिया <span class="hl">चालू हो गया</span>','अब '+a+' की बुकिंग आपके पास आएँगी।')+'<div class="note">'+d(S.watch_end)+' तक कम से कम 70% बुकिंग का जवाब दें, नहीं तो ₹10,000 वापस कटेंगे।</div>';
+    h=head('ok',1,'एरिया <span class="hl">चालू हो गया</span>',a+'<br>इस एरिया से नई बुकिंग अब आपको मिल सकती हैं।')+'<div class="note">'+d(S.watch_end)+' तक कम से कम 70% बुकिंग का जवाब दें, नहीं तो ₹10,000 वापस कटेंगे।</div>';
   }else if(s==='Failed'){
-    var w={deadline:'15 दिन में लाइन नहीं डली',verification:'जाँच में कमी मिली',bookings:'70% से कम बुकिंग का जवाब दिया गया'}[S.failed]||'शर्त पूरी नहीं हुई';
+    var w={deadline:S.inside?'15 दिन में नेटवर्क तैयार नहीं हुआ':'15 दिन में लाइन नहीं डली',verification:'जाँच में कमी मिली',bookings:'70% से कम बुकिंग का जवाब दिया गया'}[S.failed]||'शर्त पूरी नहीं हुई';
     h=head('no',0,w,a+'<br><span class="hl2">₹10,000 आपके अगले पेआउट से कटेंगे।</span><br>सवाल हो तो हेल्पलाइन पर कॉल करें।')+CALLB;
   }else{
     h=head('ok',1,'आपका जवाब मिल गया','मन बदले तो हेल्पलाइन पर कॉल करें।')+CALLB;
@@ -245,7 +253,7 @@ function render(){
   cls('x',!(full&&(s==='Not chosen yet'||s==='Wants to know more')),'hide');
   showMap();
   if(S.marks){$('marks').textContent=S.marks;cls('marksw',0,'hide')}
-  $('mainb').scrollTop=0;go('s-main');
+  words();$('mainb').scrollTop=0;go('s-main');
 }
 function take(r){var im=S&&S.img;S=r;if(im)S.img=im;busy=0;render()}
 function fail(){busy=0;var i,e,a=['err','err2','err3','err4'];for(i=0;i<a.length;i++){e=$(a[i]);if(e){e.className='toast on';e.textContent='जवाब नहीं पहुँचा। इंटरनेट देखें और फिर दबाएँ।'}}var b=document.querySelectorAll('.btn,.opt');for(i=0;i<b.length;i++)b[i].disabled=false}
@@ -279,9 +287,9 @@ function callHelp(){
 function shut(){try{if(window.CleverTap&&window.CleverTap.dismissInAppNotification){window.CleverTap.dismissInAppNotification();return}}catch(e){}try{window.close()}catch(e){}}
 function finish(via){if(leaving)return;leaving=1;log('close',via);ct('Closed',{via:via});setTimeout(shut,350)}
 function hideAll(why){if(leaving)return;leaving=1;ct('Not_Shown',{reason:why});if(KEY)log('not_shown',why);setTimeout(shut,400)}
-function demo(s){return {ok:true,state:s,area:'कर्दमपुरी एक्सटेंशन, शाहदरा',pin:'110093',n:32,maps:'https://www.google.com/maps?q=28.695945,77.284549',marks:'ग़ौसिया मस्जिद, अशरफ़िया मस्जिद, मस्जिद निज़ामिया',call:'',paid_on:'2026-12-19',expand_by:'2027-01-03',watch_end:'2027-02-05',verdict:'',failed:'verification',offer_end:'2026-12-31',over:false,shown:0,max:5}}
+function demo(s){return {ok:true,state:s,area:'कर्दमपुरी एक्सटेंशन, शाहदरा',pin:'110093',n:32,maps:'https://www.google.com/maps?q=28.695945,77.284549',marks:'ग़ौसिया मस्जिद, अशरफ़िया मस्जिद, मस्जिद निज़ामिया',call:'',paid_on:'2026-12-19',expand_by:'2027-01-03',watch_end:'2027-02-05',verdict:'',failed:'verification',offer_end:'2026-12-31',over:false,shown:0,max:5,inside:Q.inside==='1'}}
 function start(){
-  if(DEMO){var m={'new':'Not chosen yet',expand:'Wants to expand',info:'Wants to know more',money:'Money sent',verify:'Verification due',live:'Area live',closed:'Closed',failed:'Failed'};take(demo(m[DEMO]||'Not chosen yet'));return}
+  if(DEMO){var m={'new':'Not chosen yet',expand:'Wants to expand',info:'Wants to know more',money:'Money sent',verify:'Verification due',passed:'Verification passed',live:'Area live',closed:'Closed',failed:'Failed'};take(demo(m[DEMO]||'Not chosen yet'));return}
   if(!ID||!KEY){if(SRC==='full')hideAll(ID?'not_in_list':'no_id');else go('s-off');return}
   call({action:'state'},function(r){
     if(SRC==='full'&&(r.state!=='Not chosen yet'||r.over)){hideAll('already_'+r.state.toLowerCase().replace(/ /g,'_'));return}
