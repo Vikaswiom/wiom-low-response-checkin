@@ -153,7 +153,7 @@ function doGet(e) {
     for (k in PAGES) if (PAGES.hasOwnProperty(k)) o.pages[k] = PAGES[k].tab;
     try {
       var s0 = SpreadsheetApp.getActiveSpreadsheet();
-      o.bound_to = s0.getName(); o.file_id = s0.getId(); o.tabs = [];
+      o.bound_to = s0.getName(); o.tabs = [];
       var all = s0.getSheets();
       for (var z = 0; z < all.length; z++) o.tabs.push(all[z].getName());
     } catch (e0) { o.ok = false; o.read_error = String(e0 && e0.message || e0); }
