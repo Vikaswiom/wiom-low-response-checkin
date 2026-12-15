@@ -54,6 +54,12 @@ textarea::placeholder{color:#A49BB4}
 .toast.on{display:block}
 .num{font-size:28px;font-weight:800;color:#1A1426;text-align:center;padding:18px 0;letter-spacing:.02em}
 .hide{display:none!important}
+.saving{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(22,16,33,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.saving.hide{display:none}
+.savebox{background:#fff;border-radius:18px;padding:24px 22px;text-align:center;width:100%;max-width:290px;color:#161021;font-size:17px;line-height:1.5}
+.savebox b,.savebox span{display:block}
+.savebox span{font-size:14px;color:#665E75;margin-top:2px}
+.btn:active{opacity:.75}
 .sc{padding-top:18px}
 .spin{width:38px;height:38px;margin:0 auto 14px;border-radius:50%;border:4px solid #FFC2E6;border-top-color:#D9008D;animation:sp 1s linear infinite!important}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -165,6 +171,16 @@ textarea::placeholder{color:#A49BB4}
 <button class="ghost" type="button" onclick="go('s-main')">अभी बाकी है</button>
 </div>
 
+<div class="saving hide" id="saving"><div class="savebox"><div class="spin"></div><b>आपका जवाब सेव हो रहा है</b><span>5 से 10 सेकंड लग सकते हैं</span></div></div>
+
+<div class="sc" id="s-end">
+<div class="b"><div class="sp"></div>
+<div class="h">यह पेज अब बंद कर सकते हैं</div>
+<div class="sub" id="endwhy"></div>
+<div class="sp"></div></div>
+<button class="btn" type="button" onclick="shut()">बंद करें</button>
+</div>
+
 <div class="sc" id="s-off">
 <div class="b"><div class="sp"></div>
 <div class="h">पेज नहीं खुल पाया</div>
@@ -198,11 +214,11 @@ function ct(n,p){p=p||{};p.csp_id=ID;p.creative='csp_expansion_v2';ctQ.push(['CS
 
 /* Apps Script answers through a redirect, so read and write go through a script tag with a callback. */
 var cbN=0;
-function call(params,ok,bad){
+function call(params,ok,bad,ms){
   var n='xcb'+(++cbN),s=document.createElement('script'),over=0,u=EXEC+'?csp='+encodeURIComponent(ID)+'&k='+encodeURIComponent(KEY)+'&src='+SRC+'&oid='+OID+'&callback='+n+'&t='+(+new Date()),k;
   for(k in params)if(params.hasOwnProperty(k))u+='&'+k+'='+encodeURIComponent(params[k]);
   function end(f,a){if(over)return;over=1;clearTimeout(tm);if(f)f(a)}
-  var tm=setTimeout(function(){end(bad)},12000);
+  var tm=setTimeout(function(){end(bad)},ms||12000);
   window[n]=function(r){end(r&&r.ok?ok:bad,r)};
   s.onerror=function(){end(bad)};s.src=u;document.body.appendChild(s);
 }
@@ -269,15 +285,15 @@ function render(){
   words();$('mainb').scrollTop=0;go('s-main');fit();setTimeout(fit,400);setTimeout(fit,1500);
 }
 function take(r){var im=S&&S.img,nm=S&&S.nomap;S=r;if(im)S.img=im;if(nm)S.nomap=nm;busy=0;render()}
-function fail(){busy=0;var i,e,a=['err','err2','err3','err4'];for(i=0;i<a.length;i++){e=$(a[i]);if(e){e.className='toast on';e.textContent='जवाब नहीं पहुँचा। इंटरनेट देखें और फिर दबाएँ।'}}var b=document.querySelectorAll('.btn,.opt');for(i=0;i<b.length;i++)b[i].disabled=false}
+function fail(){busy=0;cls('saving',1,'hide');var i,e,a=['err','err2','err3','err4'];for(i=0;i<a.length;i++){e=$(a[i]);if(e){e.className='toast on';e.textContent='जवाब नहीं पहुँचा। इंटरनेट देखें और फिर दबाएँ।'}}var b=document.querySelectorAll('.btn,.opt');for(i=0;i<b.length;i++)b[i].disabled=false}
 /* A choice is shown as done only after the sheet has saved it. */
 function send(ev,reason,txt){
-  if(busy||leaving)return;busy=1;
+  if(busy||leaving)return;busy=1;cls('saving',0,'hide');
   var b=document.querySelectorAll('.btn,.opt'),i;for(i=0;i<b.length;i++)b[i].disabled=true;
-  function ok(r){for(i=0;i<b.length;i++)b[i].disabled=false;
+  function ok(r){cls('saving',1,'hide');for(i=0;i<b.length;i++)b[i].disabled=false;
     if(r.applied){if(ev==='done')ct('Work_Done');else ct('Choice_Made',{choice:ev,reason:reason||''})}take(r)}
   if(DEMO){var n={expand:'Wants to expand',more_info:'Wants to know more',decline:'Closed',done:'Verification due'}[ev],r=demo(n);r.applied=true;setTimeout(function(){ok(r)},250);return}
-  call({action:'act',event:ev,reason:reason||'',txt:txt||''},ok,fail);
+  call({action:'act',event:ev,reason:reason||'',txt:txt||''},ok,fail,25000);
 }
 function seeMore(){var b=$('mainb'),to=$('fold').offsetHeight,n=0,from=b.scrollTop,tm=setInterval(function(){n++;b.scrollTop=from+(to-from)*n/12;if(n>=12)clearInterval(tm)},16)}
 /* The map takes exactly the height that is left, so the first screen ends cleanly above the buttons on any phone. */
@@ -306,7 +322,9 @@ function callHelp(){
 }
 function shut(){try{if(window.CleverTap&&window.CleverTap.dismissInAppNotification){window.CleverTap.dismissInAppNotification();return}}catch(e){}try{window.close()}catch(e){}}
 function finish(via){if(leaving)return;leaving=1;log('close',via);ct('Closed',{via:via});setTimeout(shut,350)}
-function hideAll(why){if(leaving)return;leaving=1;ct('Not_Shown',{reason:why});if(KEY)log('not_shown',why);setTimeout(shut,400)}
+function hideAll(why){if(leaving)return;leaving=1;ct('Not_Shown',{reason:why});if(KEY)log('not_shown',why);setTimeout(shut,400);
+  /* Normally the app has closed the page by now. If it could not (CleverTap preview, browser), say why instead of loading for ever. */
+  setTimeout(function(){$('endwhy').textContent=why.indexOf('already')===0?'आपका जवाब पहले ही मिल चुका है।':'code: '+why;go('s-end')},2500)}
 function demo(s){return {ok:true,state:s,area:'कर्दमपुरी एक्सटेंशन, शाहदरा',pin:'110093',n:32,maps:'https://www.google.com/maps?q=28.695945,77.284549',marks:'ग़ौसिया मस्जिद, अशरफ़िया मस्जिद, मस्जिद निज़ामिया',call:'',paid_on:'2026-12-19',expand_by:'2027-01-03',watch_end:'2027-02-05',verdict:'',failed:'verification',offer_end:'2026-12-31',over:false,shown:0,max:5,inside:Q.inside==='1'}}
 function start(){
   if(DEMO){var m={'new':'Not chosen yet',expand:'Wants to expand',info:'Wants to know more',money:'Money sent',verify:'Verification due',passed:'Verification passed',live:'Area live',closed:'Closed',failed:'Failed'};take(demo(m[DEMO]||'Not chosen yet'));return}
