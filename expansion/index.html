@@ -70,6 +70,7 @@ textarea::placeholder{color:#A49BB4}
 .hl2{color:#D9008D;font-weight:800}
 .card{background:#fff;border:1px solid #F0EAF4;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(26,20,38,.05)}
 #mapbox{height:120px;background:#EEEAF2}
+#nomap{padding-top:34px;text-align:center;font-size:14px;font-weight:600;color:#665E75}
 .map img{display:block;width:100%;height:100%;object-fit:cover}
 #fold{display:flex;flex-direction:column}
 .lv1 .ann,.lv2 .ann,.lv3 .ann{display:none}
@@ -112,7 +113,7 @@ textarea::placeholder{color:#A49BB4}
 <div id="fold">
 <div id="status"></div>
 <div id="area">
-<div class="card map" id="mapc"><div id="mapbox"><img id="img" class="hide" alt="एरिया का नक्शा"></div><div class="cap"><span><i class="dot"></i>नीले निशान: जहाँ से बुकिंग आई थी</span><span class="osm">© OpenStreetMap</span></div></div>
+<div class="card map" id="mapc"><div id="mapbox"><div id="nomap" class="hide">नक्शा नहीं खुल पाया</div><img id="img" class="hide" alt="एरिया का नक्शा"></div><div class="cap"><span><i class="dot"></i>नीले निशान: जहाँ से बुकिंग आई थी</span><span class="osm">© OpenStreetMap</span></div></div>
 <div class="near"><span class="hide" id="marksw">पास में: <b id="marks"></b></span><button class="maplink" type="button" onclick="openMap()">Google Maps में खोलें</button></div>
 </div>
 <button class="cue" id="cue" type="button" onclick="seeMore()">कैसे होगा, नीचे देखें <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -191,7 +192,7 @@ textarea::placeholder{color:#A49BB4}
 
 <div class="hide"><span id="i-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h3l1.5 4.5L8.500 10a11 11 0 0 0 5.500 5.500l1.500-2L20 15v3a2 2 0 0 1-2 2A14 14 0 0 1 4 6a2 2 0 0 1 2-2z"/></svg></span><span id="i-rs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10M7 9.5h10M7 5h3.5a4.5 4.5 0 0 1 0 9H7l7 6"/></svg></span><span id="i-clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/></svg></span><span id="i-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><span id="i-eye"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg></span><span id="i-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6M12 16.500v.5"/><circle cx="12" cy="12" r="9"/></svg></span></div>
 <script>
-var INFO={},early=0;
+var INFO={};
 var EXEC='https://script.google.com/macros/s/AKfycbxSr10kv8v6H2qNFroDmRtvaWmflAx1HgB3VieCDY2X1BVp1gzA8mK91t7jf-rVR6TM2A/exec',PHONE='7836811111';
 /* CleverTap build: one private key per CSP. Banner build: the key comes in the link. */
 var KEYS={};
@@ -235,7 +236,7 @@ function head(icon,ok,h,sub){return '<div class="ann'+(ok?' ok':'')+'" aria-hidd
 var CONSENT='<div class="terms">अगर 15 दिन में <span class="t-cond">लाइन न डले</span> या जाँच में कमी मिले, तो <b>₹10,000 वापस कटेंगे</b>। “हाँ” दबाने पर आप यह मानते हैं।</div>',ERR='<div class="toast" id="err"></div>';
 var CALLB='<button class="callb" type="button" onclick="callHelp()">'+'हेल्पलाइन पर कॉल करें: 7836811111</button><div class="toast" id="toast">कॉल नहीं खुला? नंबर कॉपी हो गया है, फ़ोन में डालकर कॉल करें।</div>';
 
-function showMap(){if(S.img){$('img').src=S.img;cls('img',0,'hide')}else if(S.nomap)cls('mapc',1,'hide');if(S.state)fit()}
+function showMap(){if(S.img){$('img').src=S.img;cls('img',0,'hide')}else if(S.nomap)cls('nomap',0,'hide');if(S.state)fit()}
 /* CSPs already inside their own network need no new line: free splitter ports and reachable addresses are what gets checked. */
 function words(){if(!S.inside)return;var i,e;
   $('t-do').textContent='15 दिन में वहाँ नेटवर्क तैयार करें';
@@ -289,7 +290,7 @@ function take(r){var im=S&&S.img,nm=S&&S.nomap;S=r;if(im)S.img=im;if(nm)S.nomap=
 function fail(){busy=0;cls('saving',1,'hide');var i,e,a=['err','err2','err3','err4'];for(i=0;i<a.length;i++){e=$(a[i]);if(e){e.className='toast on';e.textContent='जवाब नहीं पहुँचा। इंटरनेट देखें और फिर दबाएँ।'}}var b=document.querySelectorAll('.btn,.opt');for(i=0;i<b.length;i++)b[i].disabled=false}
 /* A choice is shown as done only after the sheet has saved it. */
 function send(ev,reason,txt){
-  if(busy||leaving)return;busy=1;early=0;cls('saving',0,'hide');
+  if(busy||leaving)return;busy=1;cls('saving',0,'hide');
   var b=document.querySelectorAll('.btn,.opt'),i;for(i=0;i<b.length;i++)b[i].disabled=true;
   function ok(r){cls('saving',1,'hide');for(i=0;i<b.length;i++)b[i].disabled=false;
     if(r.applied){if(ev==='done')ct('Work_Done');else ct('Choice_Made',{choice:ev,reason:reason||''})}take(r)}
@@ -336,15 +337,10 @@ function start(){
   function map(){call({action:'map'},function(m){if(S){S.img=m.img;showMap()}else pre=m.img},function(){if(S){S.nomap=1;showMap()}})}
   var pre='',I=SRC==='full'?INFO[ID]:null;
   if(I){
-    /* The offer text is already in this file, so it shows at once. The sheet is checked behind it. */
-    early=1;take({ok:true,state:'Not chosen yet',area:I[0],pin:I[1],n:I[2],inside:!!I[3],maps:I[4],marks:I[5],offer_end:'',over:false});
+    /* The offer text is already in this file, so it shows at once. Nothing on the screen changes by itself after that: only a tap moves it on.
+       CSPs who have chosen are kept out by the campaign rule (did not do Choice_Made); the sheet refuses a second choice and returns the saved status. */
+    take({ok:true,state:'Not chosen yet',area:I[0],pin:I[1],n:I[2],inside:!!I[3],maps:I[4],marks:I[5],offer_end:'',over:false});
     log('shown');ct('Shown',{customers:I[2]});map();
-    call({action:'state'},function(r){
-      if(!early||leaving)return;
-      if(r.state!=='Not chosen yet'||r.over){early=0;take(r);return}
-      S.offer_end=r.offer_end;
-      if($('s-main').className.indexOf('on')>0&&$('mainb').scrollTop<5)render();
-    });
     return}
   map();
   call({action:'state'},function(r){take(r);if(pre){S.img=pre;showMap()}log('shown')},function(){if(SRC==='full')hideAll('no_network');else go('s-off')});
