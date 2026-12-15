@@ -34,7 +34,7 @@ var PAGES = {
      text  = what he typed
    Calls tab: ops types one row per CSP reached by phone (non-openers by day 3):
      csp_id | called_at (YYYY-MM-DD HH:MM IST) | reasons (same keys, comma-separated) | what he said | called_by
-   ?action=answers → CSV csp_id,answered_at,source,reasons,text — the LATEST app answer per CSP + every Calls row.
+   ?action=answers → CSV csp_id,answered_at,source,reasons (no typed text: this URL is public) — the LATEST app answer per CSP + every Calls row.
                      refresh.py reads it (secret ANSWERS_CSV_URL); the dashboard reads the tabs directly.
    ─────────────────────────────────────────────────────────────────────────────── */
 var CALLS_TAB = 'Calls';
@@ -56,7 +56,7 @@ function calls_(ss) {
 }
 function ymd_(v, tz, fmt) {
   if (v && typeof v.getTime === 'function') return Utilities.formatDate(v, tz, fmt);
-  return String(v || '').trim();
+  return String(v || '').trim().replace(/^([0-9]):/, '0$1:');   /* sheet shows 0:21:42 */
 }
 function cell_(v) {
   return String(v == null ? '' : v).replace(/[\r\n,"]+/g, ' ').replace(/ +/g, ' ').trim();
@@ -73,15 +73,15 @@ function csv_(rows) {
 }
 function answers_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), tz = ss.getSpreadsheetTimeZone();
-  var rows = [['csp_id', 'answered_at', 'source', 'reasons', 'text']], last = {}, order = [];
+  var rows = [['csp_id', 'answered_at', 'source', 'reasons']], last = {}, order = [];
   var sh = ss.getSheetByName(PAGES.lowresp_checkin.tab);
   if (sh && sh.getLastRow() > 1) {
-    var v = sh.getRange(2, 1, sh.getLastRow() - 1, 12).getValues();
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, 12).getDisplayValues();
     for (var i = 0; i < v.length; i++) {
       var uid = String(v[i][2] || '').trim().toLowerCase();
       if (String(v[i][4]) !== 'answer' || !uid || TEST_UIDS[uid]) continue;
       if (!last[uid]) order.push(uid);
-      last[uid] = [uid, ymd_(v[i][0], tz, 'yyyy-MM-dd') + ' ' + ymd_(v[i][1], tz, 'HH:mm').substring(0, 5), 'app', keys_(v[i][10]), cell_(v[i][11])];
+      last[uid] = [uid, ymd_(v[i][0], tz, 'yyyy-MM-dd') + ' ' + ymd_(v[i][1], tz, 'HH:mm').substring(0, 5), 'app', keys_(v[i][10])];
     }
   }
   for (var k = 0; k < order.length; k++) rows.push(last[order[k]]);
@@ -91,7 +91,7 @@ function answers_() {
     for (var j = 0; j < w.length; j++) {
       var id = String(w[j][0] || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!id || TEST_UIDS[id]) continue;
-      rows.push([id, ymd_(w[j][1], tz, 'yyyy-MM-dd HH:mm').substring(0, 16), 'call', keys_(String(w[j][2]).toLowerCase()), cell_(w[j][3])]);
+      rows.push([id, ymd_(w[j][1], tz, 'yyyy-MM-dd HH:mm').substring(0, 16), 'call', keys_(String(w[j][2]).toLowerCase())]);
     }
   }
   return csv_(rows);
@@ -101,7 +101,7 @@ function rows_(cb) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), tz = 'Asia/Kolkata', ev = [], calls = [];
   var sh = ss.getSheetByName(PAGES.lowresp_checkin.tab);
   if (sh && sh.getLastRow() > 1) {
-    var v = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getDisplayValues();
     for (var i = 0; i < v.length; i++) {
       var uid = String(v[i][2] || '').trim().toLowerCase();
       if (!uid || TEST_UIDS[uid]) continue;
@@ -114,7 +114,7 @@ function rows_(cb) {
     for (var j = 0; j < w.length; j++) {
       var id = String(w[j][0] || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!id || TEST_UIDS[id]) continue;
-      calls.push([id, ymd_(w[j][1], tz, 'yyyy-MM-dd HH:mm').substring(0, 16), keys_(String(w[j][2]).toLowerCase())]);
+      calls.push([id, ymd_(w[j][1], ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm').substring(0, 16), keys_(String(w[j][2]).toLowerCase())]);
     }
   }
   var body = JSON.stringify({ at: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm'), events: ev, calls: calls });
