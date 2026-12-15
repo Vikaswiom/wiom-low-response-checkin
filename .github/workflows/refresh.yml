@@ -14,6 +14,10 @@ jobs:
         env:
           METABASE_API_KEY: ${{ secrets.METABASE_API_KEY }}
           ANSWERS_CSV_URL: ${{ secrets.ANSWERS_CSV_URL }}
+      - run: python3 refresh_expansion.py
+        continue-on-error: true
+        env:
+          METABASE_API_KEY: ${{ secrets.METABASE_API_KEY }}
       - run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
-          git add data.json status.csv; if [ -f frozen.json ]; then git add frozen.json; fi; git diff --cached --quiet || git commit -m "refresh data [skip ci]"; git push
+          git add data.json status.csv; for f in rows.json expansion.json expansion_rows.json; do if [ -f $f ]; then git add $f; fi; done; if [ -f frozen.json ]; then git add frozen.json; fi; git diff --cached --quiet || git commit -m "refresh data [skip ci]"; git push

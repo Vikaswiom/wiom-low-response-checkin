@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>CSP network expansion · live tracking</title>
+<style>
+:root{--fg:#1d1b20;--mut:#6b6670;--line:#e6e1e8;--bg:#faf8fb;--card:#fff;--pink:#d9008d;--pink2:#f6d3ea;--ok:#0a7a3e;--bad:#c0262d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:26px}
+h1{font-size:26px;font-weight:600;margin:0}h2{font-size:17px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:13px}.lede{font-size:15px;max-width:80ch;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;margin:4px 0}
+.lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.frow{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.track{height:20px;background:#f0ecf2;border-radius:4px;overflow:hidden}.fill{height:100%;background:var(--pink);border-radius:4px}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:500}
+.wrap{overflow-x:auto}.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}
+.p-ans{background:#dff3e7;color:var(--ok)}.p-left{background:#fdeaea;color:var(--bad)}.p-none{background:#eee;color:var(--mut)}.p-cap{background:var(--pink2);color:var(--pink)}
+.err{color:var(--bad)}.good{color:var(--ok)}.bad{color:var(--bad)}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
+details{font-size:13px;color:var(--mut)}
+main>*,.card,.two>*,.tiles>*{min-width:0}
+@media (max-width:600px){main{padding:18px 12px 40px}h1{font-size:21px}.big{font-size:24px}.tiles{grid-template-columns:1fr 1fr}.frow{grid-template-columns:110px 1fr 56px}.two{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header>
+  <h1>CSP network expansion: live tracking</h1>
+  <p class="mut">CleverTap in-app · 27 Delhi NCR CSP owners · offer: up to ₹10,000 of expansion cost · <span id="st"></span></p>
+  <p class="lede" id="lede">Loading…</p>
+  <p class="mut"><span id="at"></span> <button onclick="load()">Refresh</button></p>
+</header>
+<section class="tiles">
+  <div class="card"><div class="lbl">Want to expand</div><div class="big" id="k-yes">—</div><div class="mut" id="k-yes2"></div></div>
+  <div class="card"><div class="lbl">Tapped call</div><div class="big" id="k-call">—</div><div class="mut">tap only; the helpline confirms the call</div></div>
+  <div class="card"><div class="lbl">Said yes, no call tap</div><div class="big" id="k-fu">—</div><div class="mut">call these CSPs back</div></div>
+  <div class="card"><div class="lbl">Not now</div><div class="big" id="k-no">—</div><div class="mut" id="k-seen"></div></div>
+</section>
+<section class="card"><h2>Funnel (CSPs)</h2><div id="funnel"></div></section>
+<section class="card"><h2>Did installs in these areas go up?</h2>
+  <div class="wrap"><table><thead><tr><th>Period</th><th class="n">Paid bookings</th><th class="n">Installed by anyone</th><th class="n">Installed by the CSP himself</th></tr></thead><tbody id="impact"></tbody></table></div>
+  <p class="mut">Counts paid bookings made in the period inside each CSP's 250 m area, and whether they are installed now. There is no comparison group, so a rise is a sign, not proof. Recent bookings may still get installed, so the after row fills in late.</p>
+</section>
+<section class="card"><h2>Per CSP</h2>
+  <div class="wrap"><table><thead><tr><th>CSP</th><th>Status</th><th>Area</th><th class="n">Times shown</th><th>Last seen</th><th class="n">₹ per install</th><th class="n">Bookings before</th><th class="n">Own installs before → after</th></tr></thead><tbody id="csps"></tbody></table></div>
+</section>
+<details><summary>How this works</summary><p>Taps come live from the tracking sheet; if this browser blocks that, a saved copy is used and the top line says so. Booking numbers come from Snowflake through the refresh job, a few times a day. The test CSP is excluded. No customer data is on this page.</p></details>
+</main>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbwZwc6h7J1XrekqTMi6gfOUveqn2RehFAmmdhSrD6wysI7X9bySU8HlrPvEvg6SIc69QA/exec';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pct(a,b){return b?Math.round(100*a/b)+'%':'—'}
+function jsonp(url,ms){return new Promise(function(res,rej){var cb='cb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t=setTimeout(function(){done();rej(new Error('timeout'))},ms);
+  function done(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()}
+  window[cb]=function(d){done();res(d)};s.onerror=function(){done();rej(new Error('load'))};s.src=url+(url.indexOf('?')>0?'&':'?')+'callback='+cb+'&x='+Date.now();document.body.appendChild(s)})}
+function bars(el,rows,max){$(el).innerHTML=rows.map(function(r){var w=max?Math.round(100*r[1]/max):0;return '<div class="frow"><span>'+esc(r[0])+'</span><div class="track"><div class="fill" style="width:'+w+'%"></div></div><span class="n">'+r[1]+(r[2]?' <span class="mut">'+r[2]+'</span>':'')+'</span></div>'}).join('')||'<p class="mut">No data yet.</p>'}
+
+
+function load(){
+  $('at').textContent='Loading…';
+  Promise.all([
+    jsonp(EXEC+'?action=rows&page=csp_expansion',12000).catch(function(){return fetch('expansion_rows.json?x='+Date.now()).then(function(r){return r.json()}).then(function(d){d.snap=1;return d})}),
+    fetch('expansion.json?x='+Date.now()).then(function(r){return r.json()})
+  ]).then(function(a){draw(a[0],a[1])}).catch(function(e){$('at').innerHTML='<span class="err">Could not load ('+esc(e.message)+'). Press Refresh.</span>'});
+}
+function draw(R,E){
+  var by={},L;
+  Object.keys(E.csps).forEach(function(k){by[k]={id:k,e:E.csps[k],n:0,opens:{},seen:0,yes:0,no:0,call:0,last:''}});
+  R.events.forEach(function(e){var c=by[e[1]],ev=e[2];if(!c||(E.launch&&e[0]<E.launch))return;
+    if(ev==='screen'&&e[3]==='s-offer'){c.seen=1;if(!c.opens[e[4]]){c.opens[e[4]]=1;c.n++}if(e[0]>c.last)c.last=e[0]}
+    if(ev==='yes')c.yes=1;if(ev==='not_now')c.no=1;if(ev==='call')c.call=1});
+  L=Object.keys(by).map(function(k){return by[k]});
+  function ct(f){return L.filter(f).length}
+  var n=L.length,seen=ct(function(c){return c.seen}),yes=ct(function(c){return c.yes}),call=ct(function(c){return c.call}),no=ct(function(c){return c.no&&!c.yes}),fu=ct(function(c){return c.yes&&!c.call});
+  $('st').textContent=E.launch?'live since '+E.launch+' IST':'not live yet';
+  $('k-yes').textContent=yes;$('k-yes2').textContent=pct(yes,n)+' of '+n;$('k-call').textContent=call;$('k-fu').textContent=fu;$('k-no').textContent=no;$('k-seen').textContent=seen+' of '+n+' have seen the offer';
+  $('lede').innerHTML='<b>'+yes+'</b> of '+n+' CSPs want to expand; <b>'+seen+'</b> have seen the offer so far.';
+  $('at').textContent=(R.snap?'Taps as of '+R.at+' IST (saved copy; live read was blocked by this browser)':'Taps read live at '+R.at+' IST')+' · bookings updated '+E.updated_at+' IST';
+  bars('funnel',[['Targeted',n],['Saw the offer',seen,pct(seen,n)],['Said yes',yes,pct(yes,n)],['Tapped call',call,pct(call,n)]],n);
+  var b=[0,0,0],a=[0,0,0],has=0;L.forEach(function(c){for(var i=0;i<3;i++){b[i]+=c.e.before[i];if(c.e.after){has=1;a[i]+=c.e.after[i]}}});
+  function row(t,v){return '<tr><td>'+t+'</td><td class="n">'+v[0]+'</td><td class="n">'+v[1]+'</td><td class="n">'+v[2]+'</td></tr>'}
+  $('impact').innerHTML=row('30 days before ('+E.before[0].slice(5)+' to '+E.before[1].slice(5)+')',b)+row(E.launch?'Since launch, up to 30 days':'After launch',has?a:['—','—','—']);
+  function rank(c){return c.yes&&!c.call?0:c.yes?1:c.seen&&!c.no?2:c.no?3:4}
+  L.sort(function(x,y){return rank(x)-rank(y)||y.e.shown_n-x.e.shown_n});
+  $('csps').innerHTML=L.map(function(c){var s=[['p-cap','Yes, no call tap'],['p-ans','Yes, tapped call'],['p-left','Saw, no answer'],['p-none','Not now'],['p-none','Not seen']][rank(c)];
+    return '<tr><td>'+esc(c.id)+'</td><td><span class="pill '+s[0]+'">'+s[1]+'</span></td><td>'+esc(c.e.area)+'</td><td class="n">'+c.n+'</td><td>'+esc(c.last.slice(5,16))+'</td><td class="n">'+c.e.rate+'</td><td class="n">'+c.e.before[0]+'</td><td class="n">'+c.e.before[2]+' → '+(c.e.after?c.e.after[2]:'—')+'</td></tr>'}).join('');
+}
+load();
+</script>
+</body></html>

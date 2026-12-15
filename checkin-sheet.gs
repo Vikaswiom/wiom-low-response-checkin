@@ -98,9 +98,10 @@ function answers_() {
   return csv_(rows);
 }
 /* ?action=rows&callback=fn : JSONP for the public dashboard. Events with no typed text and no test ids; Calls with csp_id, time, reason keys only. */
-function rows_(cb) {
+function rows_(cb, pg) {
+  if (!PAGES.hasOwnProperty(pg)) pg = 'lowresp_checkin';
   var ss = SpreadsheetApp.getActiveSpreadsheet(), tz = 'Asia/Kolkata', ev = [], calls = [];
-  var sh = ss.getSheetByName(PAGES.lowresp_checkin.tab);
+  var sh = ss.getSheetByName(PAGES[pg].tab);
   if (sh && sh.getLastRow() > 1) {
     var v = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getDisplayValues();
     for (var i = 0; i < v.length; i++) {
@@ -110,7 +111,7 @@ function rows_(cb) {
     }
   }
   var c = calls_(ss);
-  if (c.getLastRow() > 1) {
+  if (pg === 'lowresp_checkin' && c.getLastRow() > 1) {
     var w = c.getRange(2, 1, c.getLastRow() - 1, 3).getValues();
     for (var j = 0; j < w.length; j++) {
       var id = String(w[j][0] || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -147,7 +148,7 @@ function doGet(e) {
   var cb = p.callback ? String(p.callback).replace(/[^\w.$]/g, '') : '';
 
   if (action === 'answers') return answers_();
-  if (action === 'rows') return rows_(cb);
+  if (action === 'rows') return rows_(cb, String(p.page || '').toLowerCase());
 
   if (action === 'ping') {
     var o = { ok: true, pages: {} }, k;
