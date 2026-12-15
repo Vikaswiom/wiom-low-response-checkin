@@ -63,22 +63,30 @@ textarea::placeholder{color:#A49BB4}
 .gap{height:14vh}
 .hl2{color:#D9008D;font-weight:800}
 .card{background:#fff;border:1px solid #F0EAF4;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(26,20,38,.05)}
-.map img{display:block;width:100%;height:auto}
+#mapbox{height:120px;background:#EEEAF2}
+.map img{display:block;width:100%;height:100%;object-fit:cover}
+#fold{display:flex;flex-direction:column}
+.lv1 .ann,.lv2 .ann,.lv3 .ann{display:none}
+.lv2 #marksw,.lv3 #marksw,.lv3 .tagw{display:none}
+.lv3 .sub,.lv3 .say{font-size:14px;line-height:1.45;margin-bottom:8px}
+.lv3 .cap,.lv3 .osm{font-size:11px}
+.cue{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:auto;border:0;background:none;color:#443D54;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.cue svg{width:18px;height:18px;margin-left:6px;color:#D9008D}
 .cap{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:#443D54;padding:8px 12px}
 .osm{font-size:11px;font-weight:400;color:#8A8199}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#1A73E8;margin-right:6px}
-.near{font-size:14.5px;line-height:1.55;color:#443D54;margin:10px 4px 0}
+.near{font-size:14.5px;line-height:1.55;color:#443D54;margin:8px 4px 0}
 .maplink{display:block;border:0;background:none;color:#B0006F;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;min-height:44px;padding:0;cursor:pointer}
 .sec{font-size:16px;font-weight:800;margin:16px 4px 8px}
 .num1{flex:none;width:30px;height:30px;border-radius:50%;background:#FFE3F3;color:#B0006F;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
 #details .row{padding:12px 0}
 .note ul{margin:0 0 6px;padding-left:18px}.note li{margin-bottom:3px}
-#foot{flex-shrink:0;padding-top:8px;background:#fff;margin:0 -16px;padding-left:16px;padding-right:16px;border-top:1px solid #F3EFF6}
+#foot{flex-shrink:0;padding-top:8px;background:#fff;margin:0 -16px;padding-left:16px;padding-right:16px;border-top:1px solid #ECE6F1}
 #foot:empty{display:none}
 #foot .btn{margin-top:6px}
 .consent{flex-shrink:0;text-align:center;font-size:13px;font-weight:600;line-height:1.4;color:#665E75;padding:4px 0 0}
 .two{display:flex}.two .ghost{flex:1 1 0;width:auto;min-width:0;font-size:15px;margin-top:2px;padding:0 4px}
-.terms{font-size:13px;line-height:1.5;font-weight:500;color:#5C3D00;background:#FFF6E5;border-radius:12px;padding:8px 12px}
+.terms{flex-shrink:0;font-size:14px;line-height:1.5;font-weight:500;color:#5C3D00;text-align:center;padding:2px 4px 4px}
 .terms button{border:0;background:none;font:inherit;font-weight:700;color:#B0006F;text-decoration:underline;padding:4px;cursor:pointer}
 .two .ghost+.ghost{border-left:1px solid #ECE6F1}
 .callb{display:block;width:100%;min-height:52px;border:1.5px solid #D9008D;border-radius:16px;background:#fff;color:#B0006F;font:inherit;font-size:16px;font-weight:700;margin-bottom:14px;padding:8px;cursor:pointer}
@@ -95,11 +103,16 @@ textarea::placeholder{color:#A49BB4}
 <div class="sc" id="s-main">
 <button class="x hide" id="x" type="button" aria-label="बंद करें" onclick="finish('x')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div class="b" id="mainb">
+<div id="fold">
 <div id="status"></div>
-<div id="details">
-<div class="card map hide" id="mapc"><img id="img" alt="एरिया का नक्शा"><div class="cap"><span><i class="dot"></i>नीले निशान: जहाँ से बुकिंग आई थी</span><span class="osm">© OpenStreetMap</span></div></div>
+<div id="area">
+<div class="card map" id="mapc"><div id="mapbox"><img id="img" class="hide" alt="एरिया का नक्शा"></div><div class="cap"><span><i class="dot"></i>नीले निशान: जहाँ से बुकिंग आई थी</span><span class="osm">© OpenStreetMap</span></div></div>
 <div class="near"><span class="hide" id="marksw">पास में: <b id="marks"></b></span><button class="maplink" type="button" onclick="openMap()">Google Maps में खोलें</button></div>
-<div class="sec">कैसे होगा</div>
+</div>
+<button class="cue" id="cue" type="button" onclick="seeMore()">कैसे होगा, नीचे देखें <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+</div>
+<div id="details">
+<div class="sec" id="how">कैसे होगा</div>
 <div class="out">
 <div class="row"><span class="num1">1</span><span class="rt">24 घंटे में हमारी टीम कॉल करेगी<span class="rs">एरिया और तारीख पक्की करने के लिए</span></span></div>
 <div class="row"><span class="num1">2</span><span class="rt"><span class="hl">₹10,000</span> आपको पहले मिलेंगे<span class="rs">कॉल पर पक्का होने के 24 से 48 घंटे में</span></span></div>
@@ -107,7 +120,7 @@ textarea::placeholder{color:#A49BB4}
 <div class="row"><span class="num1">4</span><span class="rt">हमारी टीम आकर जाँच करेगी<span class="rs">जाँच पास हुई तो एरिया आपके लिए चालू होगा। इस एरिया से नई बुकिंग आपको मिल सकती हैं</span></span></div>
 </div>
 <div class="sec" id="terms">₹10,000 कब वापस कटेंगे</div>
-<div class="note"><ul><li id="t-back">15 दिन में लाइन नहीं डली</li><li>जाँच में कमी मिली</li><li>एरिया चालू होने के बाद 30 दिन में 70% से कम बुकिंग का जवाब दिया (कम से कम 5 बुकिंग आने पर)</li></ul>इनमें से कुछ भी हुआ, तो पूरे ₹10,000 आपके अगले पेआउट से कटेंगे।</div>
+<div class="note"><ul><li id="t-back">15 दिन में लाइन नहीं डली</li><li>जाँच में कमी मिली</li></ul>दोनों में से कुछ भी हुआ, तो पूरे ₹10,000 आपके अगले पेआउट से कटेंगे।</div>
 </div>
 <div class="sp"></div>
 </div>
@@ -136,8 +149,8 @@ textarea::placeholder{color:#A49BB4}
 <div class="sub"><b>इस एरिया से नई बुकिंग आपको मिल सकती हैं।</b></div>
 <div class="toast" id="err3"></div>
 <div class="sp"></div></div>
+<div class="terms">अगर 15 दिन में <span class="t-cond">लाइन न डले</span> या जाँच में कमी मिले, तो <b>₹10,000 वापस कटेंगे</b>। “ठीक है” दबाने पर आप यह मानते हैं।</div>
 <button class="btn" type="button" onclick="expand()">ठीक है, नेटवर्क बढ़ाना है</button>
-<div class="consent">इसे दबाने पर आप ₹10,000 वापस कटने की शर्तें मानते हैं</div>
 <button class="ghost" type="button" onclick="decline(whyKey)">फिर भी नहीं</button>
 </div>
 
@@ -202,10 +215,10 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function btn(t,f){return '<button class="btn" type="button" onclick="'+f+'">'+t+'</button>'}
 function ghost(t,f){return '<button class="ghost" type="button" onclick="'+f+'">'+t+'</button>'}
 function head(icon,ok,h,sub){return '<div class="ann'+(ok?' ok':'')+'" aria-hidden="true">'+$('i-'+icon).innerHTML+'</div><div class="h">'+h+'</div><div class="sub">'+sub+'</div>'}
-var CONSENT='<div class="terms"><b>₹10,000 वापस कटेंगे</b> अगर 15 दिन में <span class="t-cond">लाइन न डले</span>, जाँच में कमी मिले, या नए एरिया की 70% से कम बुकिंग का जवाब दें। <button type="button" onclick="seeTerms()">पूरी शर्तें</button><br>“हाँ” दबाने पर आप ये शर्तें मानते हैं।</div>',ERR='<div class="toast" id="err"></div>';
+var CONSENT='<div class="terms">अगर 15 दिन में <span class="t-cond">लाइन न डले</span> या जाँच में कमी मिले, तो <b>₹10,000 वापस कटेंगे</b>। “हाँ” दबाने पर आप यह मानते हैं।</div>',ERR='<div class="toast" id="err"></div>';
 var CALLB='<button class="callb" type="button" onclick="callHelp()">'+'हेल्पलाइन पर कॉल करें: 7836811111</button><div class="toast" id="toast">कॉल नहीं खुला? नंबर कॉपी हो गया है, फ़ोन में डालकर कॉल करें।</div>';
 
-function showMap(){if(S.img){$('img').src=S.img;cls('mapc',0,'hide')}}
+function showMap(){if(S.img){$('img').src=S.img;cls('img',0,'hide')}else if(S.nomap)cls('mapc',1,'hide');if(S.state)fit()}
 /* CSPs already inside their own network need no new line: free splitter ports and reachable addresses are what gets checked. */
 function words(){if(!S.inside)return;var i,e;
   $('t-do').textContent='15 दिन में वहाँ नेटवर्क तैयार करें';
@@ -219,7 +232,7 @@ function render(){
     h=head('clock',0,'यह ऑफ़र <span class="hl">खत्म हो गया है</span>','आख़िरी तारीख '+d(S.offer_end)+' थी।');
   }else if(s==='Not chosen yet'){
     det=1;
-    h='<div class="tagw"><span class="tag">आपके नेटवर्क के पास</span></div><div class="h">यहाँ नेटवर्क बढ़ाइए, <span class="hl">₹10,000 Wiom देगा</span></div><div class="sub">'+a+' ('+esc(S.pin)+')<br>'+S.n+' ग्राहकों ने Wiom बुक किया, पर कनेक्शन नहीं लगा'+(S.offer_end?'<br>ऑफ़र '+d(S.offer_end)+' तक':'')+'</div>';
+    h='<div class="tagw"><span class="tag">आपके नेटवर्क के पास</span></div><div class="h">यहाँ नेटवर्क बढ़ाइए,<br><span class="hl">₹10,000 Wiom देगा</span></div><div class="sub">'+a+' ('+esc(S.pin)+')<br>'+S.n+' ग्राहकों ने Wiom बुक किया, पर कनेक्शन नहीं लगा'+(S.offer_end?'<br>ऑफ़र '+d(S.offer_end)+' तक':'')+'</div>';
     f+=CONSENT+btn('हाँ, नेटवर्क बढ़ाना है','expand()')+'<div class="two">'+ghost('और जानकारी चाहिए','info()')+ghost('नहीं बढ़ाना','no()')+'</div>';
   }else if(s==='Wants to expand'){
     det=1;
@@ -239,23 +252,23 @@ function render(){
   }else if(s==='Verification passed'){
     h=head('ok',1,'जाँच पास हो गई, <span class="hl">एरिया जल्द चालू होगा</span>',a+'<br>चालू होते ही यहाँ दिखेगा।');
   }else if(s==='Area live'){
-    h=head('ok',1,'एरिया <span class="hl">चालू हो गया</span>',a+'<br>इस एरिया से नई बुकिंग अब आपको मिल सकती हैं।')+'<div class="note">'+d(S.watch_end)+' तक कम से कम 70% बुकिंग का जवाब दें, नहीं तो ₹10,000 वापस कटेंगे।</div>';
+    h=head('ok',1,'एरिया <span class="hl">चालू हो गया</span>',a+'<br>इस एरिया से नई बुकिंग अब आपको मिल सकती हैं।');
   }else if(s==='Failed'){
-    var w={deadline:S.inside?'15 दिन में नेटवर्क तैयार नहीं हुआ':'15 दिन में लाइन नहीं डली',verification:'जाँच में कमी मिली',bookings:'70% से कम बुकिंग का जवाब दिया गया'}[S.failed]||'शर्त पूरी नहीं हुई';
+    var w={deadline:S.inside?'15 दिन में नेटवर्क तैयार नहीं हुआ':'15 दिन में लाइन नहीं डली',verification:'जाँच में कमी मिली'}[S.failed]||'शर्त पूरी नहीं हुई';
     h=head('no',0,w,a+'<br><span class="hl2">₹10,000 आपके अगले पेआउट से कटेंगे।</span><br>सवाल हो तो हेल्पलाइन पर कॉल करें।')+CALLB;
   }else{
     h=head('ok',1,'आपका जवाब मिल गया','मन बदले तो हेल्पलाइन पर कॉल करें।')+CALLB;
   }
   $('status').innerHTML=(det?'':'<div class="gap"></div>')+h;
-  cls('details',!det,'hide');
+  cls('details',!det,'hide');cls('area',!det,'hide');cls('cue',!det,'hide');
   if(full&&s!=='Not chosen yet'&&s!=='Wants to know more')f+=btn('ठीक है',"finish('ok')");
   $('foot').innerHTML=f?ERR+f:'';cls('foot',!f,'hide');
   cls('x',!(full&&(s==='Not chosen yet'||s==='Wants to know more')),'hide');
   showMap();
   if(S.marks){$('marks').textContent=S.marks;cls('marksw',0,'hide')}
-  words();$('mainb').scrollTop=0;go('s-main');
+  words();$('mainb').scrollTop=0;go('s-main');fit();setTimeout(fit,400);setTimeout(fit,1500);
 }
-function take(r){var im=S&&S.img;S=r;if(im)S.img=im;busy=0;render()}
+function take(r){var im=S&&S.img,nm=S&&S.nomap;S=r;if(im)S.img=im;if(nm)S.nomap=nm;busy=0;render()}
 function fail(){busy=0;var i,e,a=['err','err2','err3','err4'];for(i=0;i<a.length;i++){e=$(a[i]);if(e){e.className='toast on';e.textContent='जवाब नहीं पहुँचा। इंटरनेट देखें और फिर दबाएँ।'}}var b=document.querySelectorAll('.btn,.opt');for(i=0;i<b.length;i++)b[i].disabled=false}
 /* A choice is shown as done only after the sheet has saved it. */
 function send(ev,reason,txt){
@@ -266,7 +279,14 @@ function send(ev,reason,txt){
   if(DEMO){var n={expand:'Wants to expand',more_info:'Wants to know more',decline:'Closed',done:'Verification due'}[ev],r=demo(n);r.applied=true;setTimeout(function(){ok(r)},250);return}
   call({action:'act',event:ev,reason:reason||'',txt:txt||''},ok,fail);
 }
-function seeTerms(){$('mainb').scrollTop=$('terms').offsetTop-$('mainb').offsetTop-8}
+function seeMore(){var b=$('mainb'),to=$('fold').offsetHeight,n=0,from=b.scrollTop,tm=setInterval(function(){n++;b.scrollTop=from+(to-from)*n/12;if(n>=12)clearInterval(tm)},16)}
+/* The map takes exactly the height that is left, so the first screen ends cleanly above the buttons on any phone. */
+function fit(){var b=$('mainb'),f=$('fold'),m=$('mapbox'),w=m.offsetWidth,max=Math.round(w*0.711),h;
+  if(!w||!b.clientHeight)return;
+  f.style.minHeight='0';var lv=0;
+  do{f.className='lv'+lv;m.style.height=max+'px';h=max-(f.offsetHeight-b.clientHeight);lv++}while(h<110&&lv<4);
+  m.style.height=Math.max(84,Math.min(max,h))+'px';f.style.minHeight=b.clientHeight+'px'}
+window.addEventListener('resize',function(){if(S)fit()},false);
 function expand(){send('expand')}
 function info(){send('more_info')}
 function no(){cls('otherw',1,'hide');go('s-why')}
@@ -294,7 +314,7 @@ function start(){
   call({action:'state'},function(r){
     if(SRC==='full'&&(r.state!=='Not chosen yet'||r.over)){hideAll('already_'+r.state.toLowerCase().replace(/ /g,'_'));return}
     if(SRC==='full'&&r.shown>=r.max){hideAll('shown_max');return}
-    take(r);call({action:'map'},function(m){S.img=m.img;showMap()});log('shown');if(SRC==='full')ct('Shown',{customers:r.n});
+    take(r);call({action:'map'},function(m){S.img=m.img;showMap()},function(){S.nomap=1;showMap()});log('shown');if(SRC==='full')ct('Shown',{customers:r.n});
   },function(){if(SRC==='full')hideAll('no_network');else go('s-off')});
 }
 start();
