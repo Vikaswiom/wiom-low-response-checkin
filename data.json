@@ -42,12 +42,6 @@
    "sent": 48,
    "waiting": 1
   },
-  "a0b6d0": {
-   "no_answer": 5,
-   "rate": 300,
-   "sent": 9,
-   "waiting": 0
-  },
   "a0b6h7": {
    "no_answer": 11,
    "rate": 300,
@@ -70,7 +64,7 @@
    "no_answer": 33,
    "rate": 300,
    "sent": 57,
-   "waiting": 1
+   "waiting": 3
   },
   "a0b6x4": {
    "no_answer": 11,
@@ -118,7 +112,7 @@
    "no_answer": 15,
    "rate": 750,
    "sent": 39,
-   "waiting": 0
+   "waiting": 1
   },
   "a0b9a9": {
    "no_answer": 6,
@@ -150,23 +144,17 @@
    "sent": 35,
    "waiting": 2
   },
-  "a0b9z2": {
-   "no_answer": 23,
-   "rate": 750,
-   "sent": 38,
-   "waiting": 0
-  },
   "a0b9z4": {
    "no_answer": 14,
    "rate": 300,
    "sent": 32,
-   "waiting": 1
+   "waiting": 2
   },
   "a0c0a6": {
    "no_answer": 11,
    "rate": 750,
    "sent": 24,
-   "waiting": 0
+   "waiting": 1
   },
   "a0c0e7": {
    "no_answer": 14,
@@ -194,7 +182,7 @@
   }
  },
  "frozen": true,
- "updated_at": "2026-12-15 10:57",
+ "updated_at": "2026-12-15 12:58",
  "window": {
   "from": "2026-11-29",
   "to": "2026-12-13"
