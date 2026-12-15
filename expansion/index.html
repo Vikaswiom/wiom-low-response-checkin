@@ -330,7 +330,7 @@ function finish(via){if(leaving)return;leaving=1;log('close',via);ct('Closed',{v
 function hideAll(why){if(leaving)return;leaving=1;ct('Not_Shown',{reason:why});if(KEY)log('not_shown',why);setTimeout(shut,400);
   /* Normally the app has closed the page by now. If it could not (CleverTap preview, browser), say why instead of loading for ever. */
   setTimeout(function(){$('endwhy').textContent=why.indexOf('already')===0?'आपका जवाब पहले ही मिल चुका है।':'code: '+why;go('s-end')},2500)}
-function demo(s){return {ok:true,state:s,area:'कर्दमपुरी एक्सटेंशन, शाहदरा',pin:'110093',n:32,maps:'https://www.google.com/maps?q=28.695945,77.284549',marks:'ग़ौसिया मस्जिद, अशरफ़िया मस्जिद, मस्जिद निज़ामिया',call:'',paid_on:'2026-12-19',expand_by:'2027-01-03',watch_end:'2027-02-05',verdict:'',failed:'verification',offer_end:'2026-12-31',over:false,shown:0,max:5,inside:Q.inside==='1'}}
+function demo(s){return {ok:true,state:s,area:'कर्दमपुरी एक्सटेंशन, शाहदरा',pin:'110093',n:32,maps:'https://www.google.com/maps?q=28.695945,77.284549',marks:'ग़ौसिया मस्जिद, अशरफ़िया मस्जिद, मस्जिद निज़ामिया',call:'',paid_on:'2026-12-19',expand_by:'2027-01-03',watch_end:'2027-02-05',verdict:'',failed:'verification',offer_end:'2026-12-30',over:false,shown:0,max:5,inside:Q.inside==='1'}}
 function start(){
   if(DEMO){var m={'new':'Not chosen yet',expand:'Wants to expand',info:'Wants to know more',money:'Money sent',verify:'Verification due',passed:'Verification passed',live:'Area live',closed:'Closed',failed:'Failed'};take(demo(m[DEMO]||'Not chosen yet'));return}
   if(!ID||!KEY){if(SRC==='full')hideAll(ID?'not_in_list':'no_id');else go('s-off');return}
@@ -339,7 +339,7 @@ function start(){
   if(I){
     /* The offer text is already in this file, so it shows at once. Nothing on the screen changes by itself after that: only a tap moves it on.
        CSPs who have chosen are kept out by the campaign rule (did not do Choice_Made); the sheet refuses a second choice and returns the saved status. */
-    take({ok:true,state:'Not chosen yet',area:I[0],pin:I[1],n:I[2],inside:!!I[3],maps:I[4],marks:I[5],offer_end:'',over:false});
+    take({ok:true,state:'Not chosen yet',area:I[0],pin:I[1],n:I[2],inside:!!I[3],maps:I[4],marks:I[5],offer_end:'2026-12-30',over:false});
     log('shown');ct('Shown',{customers:I[2]});map();
     return}
   map();
