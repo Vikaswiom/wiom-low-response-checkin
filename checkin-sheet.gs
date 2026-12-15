@@ -26,7 +26,8 @@
  * ?action=stats[&callback=] → per page / app / day counts, unique users; JSONP for dashboards
  */
 var PAGES = {
-  lowresp_checkin: { tab: 'CheckIn', events: { view: 1, screen: 1, cta_ask: 1, reason: 1, text_typed: 1, answer: 1, close: 1, left_without_action: 1, no_data: 1 } }
+  lowresp_checkin: { tab: 'CheckIn', events: { view: 1, screen: 1, cta_ask: 1, reason: 1, text_typed: 1, answer: 1, close: 1, left_without_action: 1, no_data: 1 } },
+  csp_expansion: { tab: 'Expansion', events: { view: 1, screen: 1, yes: 1, not_now: 1, call: 1, close: 1, left_without_action: 1, no_data: 1 } }
 };
 /* ── Low-response check-in additions ─────────────────────────────────────────────
    CheckIn tab: one row per event from the CleverTap full page. The 'answer' row is the answer of record:
