@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Expansion live tracking</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170f1b);--ink:light-dark(#1a1426,#f6eff8);--mut:light-dark(#5b5369,#bdb0c6);--pk:light-dark(#d9008d,#ff6cc4);--soft:light-dark(#ffe9f6,#33152b);--line:light-dark(#e7dfec,#3b2d42);--am:light-dark(#fff1d6,#3d2c0c);--amt:light-dark(#6b4400,#ffd58a)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans','Noto Sans Devanagari',sans-serif;overflow-x:clip}
+header{background:#d9008d;color:#fff}header,main>section{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}header>*,section>*{max-width:1180px;margin-inline:auto}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:0 0 8px;font-weight:800}h2{font-size:23px;margin:0 0 14px;font-weight:800}p{margin:0 0 8px}.mut{color:var(--mut)}section.soft{background:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px}.facts b{display:block;font-size:30px;line-height:1.15;font-weight:800}
+.bar{display:grid;grid-template-columns:140px minmax(0,1fr) 92px;gap:14px;align-items:center;margin:9px 0}.bar div{background:var(--soft);border-radius:5px;height:20px}.bar i{display:block;height:20px;border-radius:5px;background:var(--pk)}.bar b{text-align:right;white-space:nowrap}.bar small{color:var(--mut);font-weight:400;font-size:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}th{font-size:14px;color:var(--mut)}td:first-child{font-weight:600}td small{display:block;color:var(--mut);font-weight:400;font-size:14px}
+.fl{display:inline-block;background:var(--am);color:var(--amt);border-radius:6px;padding:2px 8px;font-weight:600}ul{margin:0 auto;padding-left:20px}#msg{padding:60px 16px;text-align:center}[hidden]{display:none!important}
+@media(max-width:700px){.facts{grid-template-columns:1fr 1fr}.bar{grid-template-columns:104px minmax(0,1fr) 78px;font-size:15px}thead{display:none}tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td:empty{display:none}td[data-l]::before{content:attr(data-l)": ";color:var(--mut)}}
+</style></head><body><div id="msg">Loading from the sheet…</div><div id="app" hidden>
+<header><h1 id="head"></h1><p id="sub"></p><div class="facts" id="facts"></div></header><main>
+<section><h2>How far the 17 CSPs have got</h2><div id="fun"></div></section>
+<section class="soft"><h2 id="atth"></h2><div id="att"></div></section>
+<section><h2>Each CSP</h2><table><thead><tr><th>CSP</th><th>State</th><th>Seen</th><th>Waiting on</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section class="soft" id="nos" hidden><h2>Why CSPs said no</h2><div id="why"></div></section>
+<section><p class="mut" id="foot"></p></section></main></div>
+<script>{
+const EXEC='https://script.google.com/macros/s/AKfycbxSr10kv8v6H2qNFroDmRtvaWmflAx1HgB3VieCDY2X1BVp1gzA8mK91t7jf-rVR6TM2A/exec',$=i=>document.getElementById(i),V=location.hash.slice(1);let got=false,n=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const d=s=>s?new Date(s.slice(0,10)+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}):'',dt=s=>d(s)+(s.length>10?', '+s.slice(11):''),add=(s,k)=>new Date(Date.parse(s+'T00:00Z')+k*864e5).toISOString().slice(0,10);
+const STEPS=[['Page seen',r=>r.shown+r.banner>0],['Made a choice',r=>r.choice],['Chose expand',r=>r.choice==='expand'],['Call done',r=>r.call==='yes'||r.call==='no'],['Confirmed',r=>r.call==='yes'],['Paid',r=>r.paid_on],['Reported done',r=>r.done_at],['Verified',r=>r.verdict==='pass'],['Area live',r=>r.live_on]];
+const WHY={line_hard:'Line is hard to lay there',no_staff_time:'No staff or time',customers_trust:'Doesn’t trust customers there',other_operator:'Another operator is there',other:'Something else (text is in the sheet)'};
+const wait=r=>({'Not chosen yet':'CSP to choose','Wants to know more':'CSP to decide','Wants to expand':r.call==='yes'?'Mukul to send ₹10,000':'Helpline to call','Money sent':'CSP to finish by '+d(r.expand_by),'Verification due':'NQT to verify','Verification passed':'Kashish to switch the area on','Area live':'Live since '+d(r.live_on),Failed:'₹10,000 to come back from the next payout',Closed:'Nothing, offer closed'})[r.state]||'';
+const ORDER=['Failed','Verification due','Verification passed','Wants to expand','Money sent','Wants to know more','Area live','Not chosen yet','Closed'];
+const show=x=>{const R=x.rows,T=R.length,c=f=>R.filter(f).length,yes=c(STEPS[2][1]),seen=c(STEPS[0][1]),today=x.now.slice(0,10),late=R.filter(r=>r.attention),paid=c(r=>r.paid_on),line=x.launch?add(x.launch,7):'';
+ $('head').textContent=!x.launch?'CSP area expansion: not launched yet':today<x.launch?'CSP area expansion: launches '+d(x.launch):seen?yes+' of '+T+' CSPs want to expand':'Launched, no views yet';
+ $('sub').textContent=(x.launch?'Launch '+d(x.launch)+', offer ends '+d(x.end)+'. ':'The launch date is not in the sheet yet. ')+'Last read '+dt(x.now)+' IST, refreshes every minute.';
+ $('facts').innerHTML=[[seen+' of '+T,'have seen the offer'],[yes+' of 4',!line?'yes answers needed in week 1':yes>=4?'needed, stop line cleared':today>line?'needed, stop line HIT':'yes answers needed by '+d(line)],[String(late.length),'overdue now'],['₹'+(paid*10000).toLocaleString('en-IN'),'sent to CSPs']].map(([a,b])=>'<div><b>'+a+'</b>'+b+'</div>').join('');
+ $('fun').innerHTML=STEPS.map(([k,f])=>{const q=c(f);return'<div class="bar"><span>'+k+'</span><div><i style="width:'+q/T*100+'%"></i></div><b>'+q+' <small>'+Math.round(q/T*100)+'%</small></b></div>'}).join('');
+ $('atth').textContent=late.length?late.length+' need action now':'Nothing is overdue';
+ $('att').innerHTML=late.length?'<ul>'+late.map(r=>'<li><b>'+esc(r.id)+'</b> '+esc(r.area)+' <span class="fl">'+esc(r.attention)+'</span></li>').join('')+'</ul>':'<p>A CSP shows here when a call, transfer, verification or switch-on is late.</p>';
+ $('rows').innerHTML=R.slice().sort((a,b)=>ORDER.indexOf(a.state)-ORDER.indexOf(b.state)).map(r=>'<tr><td>'+esc(r.id)+'<small>'+esc(r.area)+'</small></td><td>'+esc(r.state)+(r.choice_at?'<small>Chose '+esc(dt(r.choice_at))+'</small>':'')+'</td><td data-l="Seen">'+(r.shown+r.banner?'App page '+r.shown+', banner '+r.banner:'Not yet')+'</td><td data-l="Waiting on">'+esc(wait(r))+(r.attention?'<br><span class="fl">'+esc(r.attention)+'</span>':'')+'</td></tr>').join('');
+ const no=R.filter(r=>r.choice==='decline');$('nos').hidden=!no.length;$('why').innerHTML=Object.entries(WHY).map(([k,t])=>[t,no.filter(r=>r.reason===k).length]).filter(z=>z[1]).map(z=>'<p><b>'+z[1]+'</b> '+z[0]+'</p>').join('');
+ $('foot').textContent='Numbers come straight from the private sheet. Not here yet: push delivered, installs and cost per install.'+(x.test?' Test ID '+x.test.id+' (not counted): '+x.test.state+', opened '+(x.test.shown+x.test.banner)+' times.':'');
+ $('msg').hidden=true;$('app').hidden=false;got=true};
+const bad=t=>{if(!got){$('msg').textContent=t}else $('sub').textContent='Could not refresh. Showing the last numbers. Trying again in a minute.'};
+const load=()=>{const f='tcb'+(++n),s=document.createElement('script');let over=false;const end=()=>{if(over)return false;over=true;s.remove();return true};
+ window[f]=r=>{if(!end())return;r&&r.ok?show(r):bad(r&&r.why==='bad_key'?'This link is not complete. Ask Vikas for the full tracking link.':'The sheet did not answer. Trying again in a minute.')};
+ s.onerror=()=>{if(end())bad('The sheet could not be reached. Trying again in a minute.')};setTimeout(()=>s.onerror(),30000);
+ s.src=EXEC+'?action=track&v='+encodeURIComponent(V)+'&callback='+f+'&t='+Date.now();document.body.append(s)};
+if(V){load();setInterval(()=>{if(!document.hidden)load()},60000)}else $('msg').textContent='This link is not complete. Ask Vikas for the full tracking link.';
+}</script></body></html>
