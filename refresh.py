@@ -115,6 +115,19 @@ def answers():
     return out
 
 
+EXEC = "https://script.google.com/macros/s/AKfycbwZwc6h7J1XrekqTMi6gfOUveqn2RehFAmmdhSrD6wysI7X9bySU8HlrPvEvg6SIc69QA/exec"
+
+
+def snapshot_rows():
+    """rows.json = copy of ?action=rows (no typed text, no test ids) for the dashboard when a phone browser can't reach Apps Script."""
+    try:
+        d = json.load(urllib.request.urlopen(EXEC + "?action=rows", timeout=90))
+        json.dump(d, open(os.path.join(HERE, "rows.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        print("rows.json ·", len(d.get("events", [])), "events")
+    except Exception as e:
+        print("rows snapshot not taken:", e)
+
+
 def rate(a, s):
     return round(100.0 * a / s) if s else ""
 
@@ -170,6 +183,7 @@ def main():
             "window": {"from": WIN_FROM.strftime("%Y-%m-%d"), "to": (WIN_TO - timedelta(days=1)).strftime("%Y-%m-%d")},
             "csps": page}
     json.dump(data, open(os.path.join(HERE, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
+    snapshot_rows()
 
     cols = ["csp_id", "group", "win_sent", "win_answered", "win_no_answer", "win_rate", "waiting",
             "post_sent", "post_answered", "post_no_answer", "post_rate", "checkin_answered", "checkin_source",

@@ -74,7 +74,7 @@ function bars(el,rows,max){$(el).innerHTML=rows.map(function(r){var w=max?Math.r
 function load(){
   $('at').textContent='Loading…';
   Promise.all([
-    jsonp(EXEC+'?action=rows',25000),
+    jsonp(EXEC+'?action=rows',12000).catch(function(){return fetch('rows.json?x='+Date.now()).then(function(r){if(!r.ok)throw new Error('no snapshot');return r.json()}).then(function(d){d.snap=1;return d})}),
     fetch('status.csv?x='+Date.now()).then(function(r){return r.text()}).then(csv),
     fetch('data.json?x='+Date.now()).then(function(r){return r.json()})
   ]).then(function(a){draw(a[0],a[1],a[2])}).catch(function(e){$('at').innerHTML='<span class="err">Could not load ('+esc(e.message)+'). Press Refresh.</span>'});
@@ -99,7 +99,7 @@ function draw(R,status,data){
   $('k-saw').textContent=saw;$('k-saw2').textContent=pct(saw,n)+' of '+n+' · '+opens+' openings in all';
   $('k-left').textContent=left;$('k-not').textContent=not;
   $('lede').innerHTML='<b>'+ans+'</b> of '+n+' CSPs have told us why they leave bookings unanswered; <b>'+saw+'</b> have seen the page so far.';
-  $('at').textContent='Events read live at '+R.at+' IST · bookings updated '+(data.updated_at||'—')+' IST';
+  $('at').textContent=(R.snap?'Events as of '+R.at+' IST (saved copy; live read was blocked by this browser)':'Events read live at '+R.at+' IST')+' · bookings updated '+(data.updated_at||'—')+' IST';
   bars('funnel',[['Targeted',n],['Saw the full page',saw,pct(saw,n)],['Tapped “अपनी दिक्कत बतायें”',L.filter(function(c){return c.ask}).length],['Picked or typed a reason',L.filter(function(c){return c.pick}).length],['Sent an answer (app)',ansApp,pct(ansApp,n)]],n);
   var rc={};L.forEach(function(c){Object.keys(c.reasons).forEach(function(k){rc[k]=(rc[k]||0)+1})});
   bars('reasons',Object.keys(rc).sort(function(a,b){return rc[b]-rc[a]}).map(function(k){return[RN[k]||k,rc[k]]}),Math.max.apply(null,[1].concat(Object.keys(rc).map(function(k){return rc[k]}))));
