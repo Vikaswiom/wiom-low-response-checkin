@@ -305,7 +305,9 @@ function fit(){var b=$('mainb'),f=$('fold'),m=$('mapbox'),w=m.offsetWidth,max=Ma
   m.style.height=Math.max(84,Math.min(max,h))+'px';f.style.minHeight=b.clientHeight+'px'}
 window.addEventListener('resize',function(){if(S)fit()},false);
 function expand(){send('expand')}
-function info(){send('more_info')}
+/* One tap: the choice is saved and the dialer opens. Coming back from the call shows the helpline screen. */
+function info(){if(busy||leaving)return;send('more_info');setTimeout(callHelp,300)}
+function dial(u){window.location.href=u}
 function no(){cls('otherw',1,'hide');go('s-why')}
 function why(k){if(busy)return;whyKey=k;log('reason_tap',k);
   if(k==='other'){cls('otherw',0,'hide');$('typed').focus();return}
@@ -319,7 +321,8 @@ function callHelp(){
   log('call_tap');
   try{var t=document.createElement('textarea');t.value=PHONE;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t)}catch(e){}
   setTimeout(function(){var e=$('toast');if(e&&!document.hidden)e.className='toast on'},1800);
-  window.location.href=(bridge()?'tel://':'tel:')+PHONE;
+  /* CleverTap drops tel: and lets tel:// through. The banner page opens in the app's own web view, where tel: works. */
+  dial((SRC==='full'?'tel://':'tel:')+PHONE);
 }
 function shut(){try{if(window.CleverTap&&window.CleverTap.dismissInAppNotification){window.CleverTap.dismissInAppNotification();return}}catch(e){}try{window.close()}catch(e){}}
 function finish(via){if(leaving)return;leaving=1;log('close',via);ct('Closed',{via:via});setTimeout(shut,350)}
