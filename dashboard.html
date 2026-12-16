@@ -21,9 +21,12 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-
 .p-ans{background:#dff3e7;color:var(--ok)}.p-left{background:#fdeaea;color:var(--bad)}.p-none{background:#eee;color:var(--mut)}.p-cap{background:var(--pink2);color:var(--pink)}
 .err{color:var(--bad)}.good{color:var(--ok)}.bad{color:var(--bad)}
 button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.bar input[type=search]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 10px;flex:1 1 180px;min-width:0}
+td.say{white-space:pre-wrap;min-width:260px;overflow-wrap:anywhere}#raw td{vertical-align:top}#raw td.rs{white-space:normal;min-width:150px}
 details{font-size:13px;color:var(--mut)}
 main>*,.card,.two>*,.tiles>*{min-width:0}
-@media (max-width:600px){main{padding:18px 12px 40px}h1{font-size:21px}.big{font-size:24px}.tiles{grid-template-columns:1fr 1fr}.frow{grid-template-columns:110px 1fr 56px}.two{grid-template-columns:1fr}}
+@media (max-width:600px){main{padding:18px 12px 40px}h1{font-size:21px}.big{font-size:24px}.tiles{grid-template-columns:1fr 1fr}.frow{grid-template-columns:110px 1fr 56px}.two{grid-template-columns:1fr}
+#rawsec thead{display:none}#raw tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}#raw td{border:0;padding:0}#raw td.rs,#raw td.say{flex:1 0 100%;min-width:0}#raw td.rs{color:var(--mut)}#raw tr.nt td.say{display:none}}
 </style></head>
 <body><main>
 <header>
@@ -44,7 +47,7 @@ main>*,.card,.two>*,.tiles>*{min-width:0}
   <div class="card"><h2>Funnel (CSPs)</h2><div id="funnel"></div>
     <p class="mut">Each step counts CSPs who reached it at least once.</p></div>
   <div class="card"><h2>Reasons given</h2><div id="reasons"></div>
-    <p class="mut">CSPs naming each reason (app + ops calls). A CSP can pick several. Typed answers stay in the sheet.</p></div>
+    <p class="mut">CSPs naming each reason (app + ops calls). A CSP can pick several. Every answer is in <a href="#" onclick="$('rawsec').scrollIntoView();return false">Raw answers</a>.</p></div>
 </section>
 
 <section class="card"><h2>Did answering improve? (answer rate on new bookings)</h2>
@@ -57,8 +60,14 @@ main>*,.card,.two>*,.tiles>*{min-width:0}
   <div class="wrap"><table><thead><tr><th>CSP</th><th>Status</th><th class="n">Not answered (window)</th><th class="n">Rate ₹</th><th class="n">Times shown</th><th>Last seen</th><th>Reasons</th><th class="n">Waiting now</th><th class="n">Answer rate before → after</th></tr></thead><tbody id="csps"></tbody></table></div>
 </section>
 
+<section class="card" id="rawsec"><h2>Raw answers</h2>
+  <div class="bar"><input type="search" id="rq" placeholder="Search CSP ID, reason or comment" aria-label="Search answers" oninput="drawRaw()"><label><input type="checkbox" id="rt" onchange="drawRaw()"> Only with a comment</label><button onclick="dlAnswers()">Download answers (CSV)</button><button onclick="dlEvents()">Download all events (CSV)</button></div>
+  <p class="mut" id="rawn">Loading…</p>
+  <div class="wrap"><table><thead><tr><th>Date, time</th><th>CSP</th><th>From</th><th>Options picked</th><th>What the CSP typed</th></tr></thead><tbody id="raw"></tbody></table></div>
+</section>
+
 <details><summary>How this works</summary>
-<p>Events come from the page itself (one row per view, screen and tap) through the tracking sheet, read live on every open of this page; ops call outcomes come from the sheet's Calls tab. Booking numbers (window, waiting, after launch) come from Snowflake via the refresh job (<a href="status.csv">status.csv</a>). Test CSP a0a0b1 is excluded. No names, phones or typed text are shown here.</p>
+<p>Events come from the page itself (one row per view, screen and tap) through the tracking sheet, read live on every open of this page; ops call outcomes come from the sheet's Calls tab. Booking numbers (window, waiting, after launch) come from Snowflake via the refresh job (<a href="status.csv">status.csv</a>). Test CSP a0a0b1 is excluded. No names or phones are shown here. What CSPs typed shows only with the private link; long numbers inside it are hidden.</p>
 </details>
 </main>
 <script>
@@ -73,13 +82,33 @@ function jsonp(url,ms){return new Promise(function(res,rej){var cb='cb'+Date.now
 function csv(t){var L=t.trim().split(/\r?\n/),h=L[0].split(',');return L.slice(1).map(function(l){var v=l.split(','),o={};h.forEach(function(k,i){o[k]=v[i]});return o})}
 function bars(el,rows,max){$(el).innerHTML=rows.map(function(r){var w=max?Math.round(100*r[1]/max):0;return '<div class="frow"><span>'+esc(r[0])+'</span><div class="track"><div class="fill" style="width:'+w+'%"></div></div><span class="n">'+r[1]+(r[2]?' <span class="mut">'+r[2]+'</span>':'')+'</span></div>'}).join('')||'<p class="mut">No data yet.</p>'}
 
+var KEY=(location.hash||'').replace(/[^A-Za-z0-9]/g,''),RAW=[],EV=[],rawState='';
+function labels(k){return k?k.split(/[,|]/).filter(Boolean).map(function(x){return RN[x]||x}).join(', '):''}
+function loadRaw(R){
+  EV=R.events;var last={};R.events.forEach(function(e){if(e[2]==='answer')last[e[1]]=[e[0],e[1],'app',e[5],null]});
+  RAW=Object.keys(last).map(function(k){return last[k]}).concat(R.calls.map(function(c){return[c[1],c[0],'call',c[2],null]}));
+  rawState=KEY?'wait':'nokey';drawRaw();if(!KEY)return;
+  jsonp(EXEC+'?action=raw&k='+KEY,25000).then(function(d){if(!d.ok){rawState='badkey'}else{RAW=d.answers;rawState='ok'}drawRaw()}).catch(function(){rawState='fail';drawRaw()});
+}
+function rawRows(){var q=$('rq').value.trim().toLowerCase(),t=$('rt').checked;
+  return RAW.filter(function(r){return(!t||r[4])&&(!q||(r[1]+' '+labels(r[3])+' '+r[3]+' '+(r[4]||'')).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return a[0]<b[0]?1:a[0]>b[0]?-1:0})}
+function drawRaw(){var L=rawRows(),ok=rawState==='ok',w=RAW.filter(function(r){return r[4]}).length;
+  $('rt').disabled=!ok;
+  $('rawn').textContent=L.length+' of '+RAW.length+' answers shown. '+({ok:w+' have a typed comment.',wait:'Loading comments…',nokey:'Comments are private: open the private link to see what CSPs typed.',badkey:'Comments not shown: the key in this link is not right.',fail:'Comments did not load. Press Refresh.'}[rawState]||'');
+  $('raw').innerHTML=L.map(function(r){return '<tr'+(r[4]?'':' class="nt"')+'><td>'+esc(r[0].slice(5,16))+'</td><td>'+esc(r[1])+'</td><td>'+({app:'App',call:'Call','not sent':'Typed, not sent'}[r[2]]||esc(r[2]))+'</td><td class="rs">'+(esc(labels(r[3]))||'<span class="mut">none</span>')+'</td><td class="say">'+(r[4]?esc(r[4]):'<span class="mut">'+(ok?'—':rawState==='wait'?'…':'private')+'</span>')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="mut">Nothing matches.</td></tr>'}
+function dl(name,rows){var t=rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(',')}).join('\r\n'),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function dlAnswers(){var ok=rawState==='ok';dl('checkin_answers.csv',[['time_ist','csp_id','source','reason_keys','reasons'].concat(ok?['typed_comment']:[])].concat(rawRows().map(function(r){return[r[0],r[1],r[2],r[3],labels(r[3])].concat(ok?[r[4]]:[])})))}
+function dlEvents(){dl('checkin_events.csv',[['time_ist','csp_id','event','screen','open_id','extra']].concat(EV))}
+window.addEventListener('hashchange',function(){location.reload()});
+
 function load(){
   $('at').textContent='Loading…';
   Promise.all([
     jsonp(EXEC+'?action=rows',12000).catch(function(){return fetch('rows.json?x='+Date.now()).then(function(r){if(!r.ok)throw new Error('no snapshot');return r.json()}).then(function(d){d.snap=1;return d})}),
     fetch('status.csv?x='+Date.now()).then(function(r){return r.text()}).then(csv),
     fetch('data.json?x='+Date.now()).then(function(r){return r.json()})
-  ]).then(function(a){draw(a[0],a[1],a[2])}).catch(function(e){$('at').innerHTML='<span class="err">Could not load ('+esc(e.message)+'). Press Refresh.</span>'});
+  ]).then(function(a){draw(a[0],a[1],a[2]);loadRaw(a[0])}).catch(function(e){$('at').innerHTML='<span class="err">Could not load ('+esc(e.message)+'). Press Refresh.</span>'});
 }
 
 function draw(R,status,data){

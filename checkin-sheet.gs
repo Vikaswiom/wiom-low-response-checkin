@@ -123,6 +123,34 @@ function rows_(cb, pg) {
   if (!cb) return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
   return ContentService.createTextOutput(cb + '(' + body + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
+/* ?action=raw&k=KEY : answers WITH typed text, for people who have the private dashboard link. KEY lives in Key.gs (never in the repo).
+   Long digit runs are masked, so a phone number a CSP types is not shown. Read-only. */
+function mask_(v) { return String(v == null ? '' : v).replace(/[0-9](?:[ -]?[0-9]){7,}/g, '[number hidden]'); }
+function raw_(cb, k) {
+  if (typeof RAW_KEY !== 'string' || RAW_KEY.length < 16 || k !== RAW_KEY) return out_(JSON.stringify({ ok: false, error: 'key' }), cb);
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), tz = 'Asia/Kolkata', out = [], done = {}, draft = {};
+  var sh = ss.getSheetByName(PAGES.lowresp_checkin.tab);
+  if (sh && sh.getLastRow() > 1) {
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, 12).getDisplayValues();
+    for (var i = 0; i < v.length; i++) {
+      var uid = String(v[i][2] || '').trim().toLowerCase(), ev = String(v[i][4]);
+      if (!uid || TEST_UIDS[uid] || (ev !== 'answer' && ev !== 'text_typed')) continue;
+      var at = ymd_(v[i][0], tz, 'yyyy-MM-dd') + ' ' + ymd_(v[i][1], tz, 'HH:mm:ss');
+      if (ev === 'answer') { done[uid] = 1; out.push([at, uid, 'app', keys_(v[i][10]), mask_(v[i][11])]); }
+      else if (v[i][11]) draft[uid] = [at, uid, 'not sent', '', mask_(v[i][11])];
+    }
+  }
+  for (var d in draft) if (!done[d]) out.push(draft[d]);
+  var c = calls_(ss);
+  if (c.getLastRow() > 1) {
+    var w = c.getRange(2, 1, c.getLastRow() - 1, 4).getDisplayValues();
+    for (var j = 0; j < w.length; j++) {
+      var id = String(w[j][0] || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (id && !TEST_UIDS[id]) out.push([w[j][1].substring(0, 16), id, 'call', keys_(w[j][2].toLowerCase()), mask_(w[j][3])]);
+    }
+  }
+  return out_(JSON.stringify({ ok: true, at: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm'), answers: out }), cb);
+}
 var HEADER = ['date', 'time (IST)', 'uid', 'app', 'event', 'page', 'screen', 'lang', 'open_id', 't', 'extra', 'text'];
 var TEST_UIDS = { a0a0b1: 1, unknown: 1 };   /* excluded from unique counts in stats */
 
@@ -148,6 +176,7 @@ function doGet(e) {
   var cb = p.callback ? String(p.callback).replace(/[^\w.$]/g, '') : '';
 
   if (action === 'answers') return answers_();
+  if (action === 'raw') return raw_(cb, String(p.k || ''));
   if (action === 'rows') return rows_(cb, String(p.page || '').toLowerCase());
 
   if (action === 'ping') {
