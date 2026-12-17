@@ -94,7 +94,7 @@
    "no_answer": 26,
    "rate": 300,
    "sent": 35,
-   "waiting": 0
+   "waiting": 1
   },
   "a0b9z4": {
    "no_answer": 14,
@@ -116,7 +116,7 @@
   }
  },
  "frozen": true,
- "updated_at": "2026-12-17 21:57",
+ "updated_at": "2026-12-18 02:37",
  "window": {
   "from": "2026-11-29",
   "to": "2026-12-13"
