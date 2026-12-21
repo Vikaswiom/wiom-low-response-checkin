@@ -318,14 +318,13 @@ function decline(k){send('decline',k,k==='other'?$('typed').value:'')}
 function askDone(){go('s-done')}
 function workDone(){send('done')}
 function copy(v){try{var t=document.createElement('textarea');t.value=v;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t)}catch(e){}}
-/* The app's own web view does not hand https links to Google Maps, so a tap there did nothing. The location is copied first, and if the page is still on screen a moment later the CSP is told how to open it themselves. */
 /* Tapping the small map opens it full screen. */
 function bigMap(){if(!S||!S.img||$('bigmap'))return;var d=document.createElement('div'),i=document.createElement('img'),b=document.createElement('button');
   d.id='bigmap';d.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#161021;overflow:auto;display:flex;align-items:center;justify-content:center';
   i.src=S.img;i.alt='';i.style.cssText='display:block;width:100%;height:auto';
   b.type='button';b.textContent='बंद करें';b.style.cssText='position:fixed;top:12px;right:12px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#fff;color:#161021;font:inherit;font-size:15px;font-weight:700';
   b.onclick=function(){document.body.removeChild(d)};d.appendChild(i);d.appendChild(b);document.body.appendChild(d)}
-function openMap(){var ll=(String(S.maps||'').match(/q=(-?[\d.]+,-?[\d.]+)/)||[])[1]||'';
+function openMap(){var ll=(String(S.maps||'').match(/q=(-?[0-9.]+,-?[0-9.]+)/)||[])[1]||'';
   log('map_tap');if(ll)copy(ll);
   /* A geo: link goes to the phone, which opens the Google Maps app; an https link stays inside the app's web view and fails. CleverTap's full page keeps the https link. */
   setTimeout(function(){window.location.href=(SRC!=='full'&&ll)?'geo:'+ll+'?q='+ll:S.maps},250);
