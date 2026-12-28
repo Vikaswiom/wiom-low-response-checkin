@@ -28,7 +28,7 @@
    "no_answer": 9,
    "rate": 750,
    "sent": 11,
-   "waiting": 0
+   "waiting": 1
   },
   "a0b6x4": {
    "no_answer": 11,
@@ -46,7 +46,7 @@
    "no_answer": 9,
    "rate": 300,
    "sent": 20,
-   "waiting": 0
+   "waiting": 1
   },
   "a0b7f3": {
    "no_answer": 18,
@@ -58,7 +58,7 @@
    "no_answer": 24,
    "rate": 750,
    "sent": 61,
-   "waiting": 0
+   "waiting": 1
   },
   "a0b9z4": {
    "no_answer": 14,
@@ -74,7 +74,7 @@
   }
  },
  "frozen": true,
- "updated_at": "2026-12-28 11:29",
+ "updated_at": "2026-12-28 21:48",
  "window": {
   "from": "2026-11-29",
   "to": "2026-12-13"
